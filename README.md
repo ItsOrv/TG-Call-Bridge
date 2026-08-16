@@ -25,3 +25,12 @@ bridge device. It's just glue between Telegram and a SIM.
   explicitly approved for it. There is no open "anyone can call"
   mode by design — an unapproved bot is an open relay for spam calls
   and abuse, and that gets your SIM banned or worse.
+
+## Important: don't use the same SIM for internet and the bridge
+
+If the bridge device's own internet connection comes from the *same*
+SIM it's making/receiving calls on, an incoming call can cut that
+SIM's data session — which kills the very connection call-bridge
+needs to talk to Telegram. Put the bridge on Wi-Fi/Ethernet (or a
+second data SIM) and keep the "call" SIM dedicated to calls.
+
