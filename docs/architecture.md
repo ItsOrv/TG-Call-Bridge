@@ -68,3 +68,11 @@ caller (Telegram)
 | shared voice   |<------------------------------------->| bridge-   |
 | chat (group)   |                                        | agent     |
 +----------------+                                        +-----------+
+                                                                 |
+                                                          dials/answers
+                                                                 v
+                                                          SIM / GSM modem
+                                                       (Android telephony
+                                                        or AT-command modem)
+```
+
