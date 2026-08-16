@@ -101,3 +101,10 @@ def build_app(token: str) -> Application:
     return app
 
 
+def main() -> None:
+    token = os.environ["CALL_BRIDGE_BOT_TOKEN"]
+    build_app(token).run_polling()
+
+
+if __name__ == "__main__":
+    main()
