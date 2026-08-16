@@ -24,3 +24,12 @@ async def cmd_register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         await update.message.reply_text("usage: /register <bridge_id>")
         return
     bridge_id = context.args[0]
+    conn = context.bot_data["db"]
+    if db.get_bridge(conn, bridge_id) is not None:
+        await update.message.reply_text(f"bridge '{bridge_id}' already exists")
+        return
+    secret = pairing.generate_secret()
+    db.register_bridge(conn, bridge_id, update.effective_user.id, pairing.hash_secret(secret))
+    await update.message.reply_text(
+        f"bridge '{bridge_id}' registered. pairing secret (enter this once on the bridge device, "
+        f"it won't be shown again):\n{secret}"
