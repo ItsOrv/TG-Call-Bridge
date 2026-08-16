@@ -67,3 +67,11 @@ async def cmd_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if len(context.args) < 2:
         await update.message.reply_text("usage: /call <bridge_id> <number>")
+        return
+    bridge_id, number = context.args[0], context.args[1]
+    conn = context.bot_data["db"]
+    caller_id = update.effective_user.id
+
+    if db.get_bridge(conn, bridge_id) is None:
+        await update.message.reply_text(f"no such bridge: {bridge_id}")
+        return
