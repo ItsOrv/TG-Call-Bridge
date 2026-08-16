@@ -75,3 +75,12 @@ async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if db.get_bridge(conn, bridge_id) is None:
         await update.message.reply_text(f"no such bridge: {bridge_id}")
         return
+
+    if not db.is_approved(conn, bridge_id, caller_id):
+        await update.message.reply_text("you're not approved to call through this bridge")
+        return
+
+    call_id = db.log_call_start(conn, bridge_id, caller_id, number)
+    # audio bridge isn't wired up yet (see docs/plan.md, phase 3) — for now
+    # this just records the request and confirms the whitelist check passed.
+    log.info("call #%s: %s -> %s via %s", call_id, caller_id, number, bridge_id)
