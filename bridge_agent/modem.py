@@ -15,3 +15,12 @@ class Modem:
     def __init__(self, port, timeout: float = 5.0):
         self.port = port
         self.timeout = timeout
+
+    def _send(self, command: str) -> str:
+        self.port.write((command + "\r").encode("ascii"))
+        return self._read_response()
+
+    def _read_response(self) -> str:
+        lines = []
+        deadline = time.monotonic() + self.timeout
+        while time.monotonic() < deadline:
