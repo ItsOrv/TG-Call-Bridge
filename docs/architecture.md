@@ -120,3 +120,11 @@ Two supported targets:
 - Both variants run the same userbot audio bridge: audio in from the
   SIM call → encoded → pushed into the shared voice chat; audio from
   the voice chat → decoded → played into the SIM call leg.
+- Connects to `bot-server` over the same bot's control channel (or a
+  lightweight websocket, TBD) to receive dial instructions and report
+  state.
+
+### 3. `pairing/` — whitelist & trust
+- A bridge is registered once with a pairing secret (shown to the
+  bridge owner at setup time, entered on the device).
+- The bridge owner approves specific Telegram user IDs to call
