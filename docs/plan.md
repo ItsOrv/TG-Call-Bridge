@@ -49,3 +49,12 @@ and real — no giant drops.
   rewrite of Phase 2/3.
 
 ## Phase 5 — hardening for open-source release
+- Clear setup docs for both bridge types.
+- The internet-vs-SIM warning from the README front and center in
+  bridge setup docs, not buried.
+- Abuse guards: per-caller rate limit, max call duration, ability for
+  a bridge owner to revoke access instantly.
+- Legal/README note: this moves real phone traffic across a border;
+  local telecom law is the operator's responsibility, not something
+  this project can vet for you.
+- Userbot accounts get flagged/banned by Telegram over time (standing
