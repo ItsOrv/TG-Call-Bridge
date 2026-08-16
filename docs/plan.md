@@ -58,3 +58,11 @@ and real — no giant drops.
   local telecom law is the operator's responsibility, not something
   this project can vet for you.
 - Userbot accounts get flagged/banned by Telegram over time (standing
+  risk, not one-time) — document rotating burner accounts as routine
+  maintenance, not an edge case.
+
+## Not doing (for now)
+- No hosted service — everyone runs their own bot + bridge.
+- No payments/billing.
+- No support for unrooted Android (no reliable call-audio access
+  without root, per the earlier discussion in this topic).
