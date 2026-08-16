@@ -102,3 +102,12 @@ caller (Telegram)
   secret), call log (who called what, when, duration) — SQLite is
   enough to start.
 
+### 2. `bridge_agent/` — runs on the device with the SIM
+Two supported targets:
+- **Android (rooted)**: uses Termux + Termux:API for call state and
+  dialing, but call *audio* needs more than that — confirmed via
+  `chenxiaolong/BCR` (an actively maintained open-source call
+  recorder that does exactly this): reading the `VOICE_CALL` audio
+  stream needs the system-only `CAPTURE_AUDIO_OUTPUT` permission,
+  which means installing as a system app (Magisk module) plus an
+  `InCallService` binding for call-state detection. Follow BCR's
