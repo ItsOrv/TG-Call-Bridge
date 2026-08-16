@@ -1,0 +1,52 @@
+import time
+
+
+class ModemError(Exception):
+    pass
+
+
+class Modem:
+    """AT-command wrapper over a serial connection to a GSM modem.
+
+    `port` just needs .write(bytes) and .readline() -> bytes, so tests
+    can swap in a fake without a real modem attached.
+    """
+
+    def __init__(self, port, timeout: float = 5.0):
+        self.port = port
+        self.timeout = timeout
+
+    def _send(self, command: str) -> str:
+        self.port.write((command + "\r").encode("ascii"))
+        return self._read_response()
+
+    def _read_response(self) -> str:
+        lines = []
+        deadline = time.monotonic() + self.timeout
+        while time.monotonic() < deadline:
+            line = self.port.readline().decode("ascii", errors="ignore").strip()
+            if not line:
+                continue
+            lines.append(line)
+            if line in ("OK", "ERROR") or line.startswith("+CME ERROR") or line.startswith("NO CARRIER"):
+                break
+        response = "\n".join(lines)
+        if "ERROR" in response:
+            raise ModemError(response or "no response from modem")
+        return response
+
+    def dial(self, number: str) -> None:
+        self._send(f"ATD{number};")
+
+    def answer(self) -> None:
+        self._send("ATA")
+
+    def hangup(self) -> None:
+        self._send("AT+CHUP")
+
+    def ping(self) -> bool:
+        try:
+            self._send("AT")
+            return True
+        except ModemError:
+            return False
