@@ -18,3 +18,13 @@ class FakePort:
 
 
 def test_dial_sends_atd_with_number():
+    port = FakePort([b"OK\r\n"])
+    modem = Modem(port)
+    modem.dial("+989121234567")
+    assert port.written[0] == b"ATD+989121234567;\r"
+
+
+def test_hangup_sends_chup():
+    port = FakePort([b"OK\r\n"])
+    modem = Modem(port)
+    modem.hangup()
