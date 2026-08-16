@@ -24,3 +24,12 @@ pretend there's only one path:
   call (as opposed to a music/voice-chat bot); we won't know if it's
   usable for a live conversation until we test it ourselves. Also
   carries standing ToS/ban risk for the userbot account, since
+  Telegram actively watches for automated behavior in voice chats —
+  budget for burner accounts, not a single throwaway.
+- **Option B — SIP/VoIP bridge, Telegram for control only.** Bridge
+  device runs a standard GSM-to-SIP gateway (`chan_dongle`/
+  `chan_mobile` on Asterisk, or FreeSWITCH equivalent) — this is a
+  well-established, boring, reliable pattern with known latency
+  behavior. Telegram's bot only handles control: who's approved,
+  which bridge, what number — and hands the caller a SIP URI/softphone
+  config to actually place the call from any SIP client (Linphone,
