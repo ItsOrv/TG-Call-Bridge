@@ -28,3 +28,13 @@ def test_hangup_sends_chup():
     port = FakePort([b"OK\r\n"])
     modem = Modem(port)
     modem.hangup()
+    assert port.written[0] == b"AT+CHUP\r"
+
+
+def test_error_response_raises():
+    port = FakePort([b"ERROR\r\n"])
+    modem = Modem(port)
+    with pytest.raises(ModemError):
+        modem.dial("123")
+
+
