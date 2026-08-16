@@ -40,3 +40,11 @@ def register_bridge(conn, bridge_id: str, owner_id: int, secret_hash: str) -> No
         "INSERT INTO bridges (bridge_id, owner_id, secret_hash, created_at) VALUES (?, ?, ?, ?)",
         (bridge_id, owner_id, secret_hash, int(time.time())),
     )
+    conn.commit()
+
+
+def get_bridge(conn, bridge_id: str):
+    row = conn.execute(
+        "SELECT bridge_id, owner_id, secret_hash FROM bridges WHERE bridge_id = ?",
+        (bridge_id,),
+    ).fetchone()
