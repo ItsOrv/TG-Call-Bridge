@@ -84,3 +84,11 @@ async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     # audio bridge isn't wired up yet (see docs/plan.md, phase 3) — for now
     # this just records the request and confirms the whitelist check passed.
     log.info("call #%s: %s -> %s via %s", call_id, caller_id, number, bridge_id)
+    await update.message.reply_text(
+        f"approved. call #{call_id} logged, dialing {number} via '{bridge_id}' "
+        f"(audio bridge not wired up yet)"
+    )
+
+
+def build_app(token: str) -> Application:
+    app = Application.builder().token(token).build()
