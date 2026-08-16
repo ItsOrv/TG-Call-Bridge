@@ -33,3 +33,11 @@ async def cmd_register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     await update.message.reply_text(
         f"bridge '{bridge_id}' registered. pairing secret (enter this once on the bridge device, "
         f"it won't be shown again):\n{secret}"
+    )
+
+
+async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if len(context.args) < 2:
+        await update.message.reply_text("usage: /approve <bridge_id> <user_id>")
+        return
+    bridge_id, user_id = context.args[0], int(context.args[1])
