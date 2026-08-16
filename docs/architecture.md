@@ -1,0 +1,156 @@
+# Architecture
+
+## Reality check first
+
+A Telegram **bot** (Bot API) cannot join a voice call or a voice chat —
+confirmed, the Bot API only has `sendVoice`/`sendAudio` (file upload),
+no live-stream primitive. Live audio only exists via MTProto (user
+accounts), through libraries like tgcalls. So "control" and "audio"
+have to be split, and there are two real options for the audio leg —
+we should build the first one and keep the second as a fallback, not
+pretend there's only one path:
+
+- **Option A — Telegram voice chat + userbot** (original plan).
+  Control = the bot. Audio = a Telegram **group voice chat**, joined
+  by a userbot session (Pyrogram/Telethon) on both the caller and the
+  bridge side, streaming raw PCM via a library — checked and confirmed
+  current: `pytgcalls` is alive (maintained, pushed within the last
+  month) and does support raw/device audio I/O, not just file
+  playback. There's also a newer, actively-promoted alternative,
+  **TgCaller**, pitched by the pytgcalls project itself as the
+  simpler/faster successor — worth prototyping against before locking
+  in a library. Real, unresolved risk: nobody has published real
+  round-trip latency numbers for this path used as an actual phone
+  call (as opposed to a music/voice-chat bot); we won't know if it's
+  usable for a live conversation until we test it ourselves. Also
+  carries standing ToS/ban risk for the userbot account, since
+  Telegram actively watches for automated behavior in voice chats —
+  budget for burner accounts, not a single throwaway.
+- **Option B — SIP/VoIP bridge, Telegram for control only.** Bridge
+  device runs a standard GSM-to-SIP gateway (`chan_dongle`/
+  `chan_mobile` on Asterisk, or FreeSWITCH equivalent) — this is a
+  well-established, boring, reliable pattern with known latency
+  behavior. Telegram's bot only handles control: who's approved,
+  which bridge, what number — and hands the caller a SIP URI/softphone
+  config to actually place the call from any SIP client (Linphone,
+  Zoiper). Less "magical" (caller needs a SIP app, not just Telegram),
+  but no dependency on Telegram's undocumented WebRTC internals and no
+  ToS exposure. We looked for existing GSM-to-Telegram bridge projects
+  specifically — the ones that exist are dead or proof-of-concept only
+  (a 2021 Asterisk-forum project with no activity since, a 2-star
+  work-in-progress SIP-to-Telegram bridge on GitHub) — so neither
+  option has a mature reference implementation to build on; we're
+  near the frontier either way.
+
+**Decision for v1: build Option A first** (it's the more novel/useful
+part of this project — call entirely through Telegram, no extra app),
+but structure the bridge-agent's audio interface so Option B can be
+swapped in later without touching the SIM/modem code.
+
+This needs its own Telegram account (or a small pool of them) for the
+userbot side — separate from the bot token. That has to be spelled
+out in the README so nobody's surprised later.
+
+## Components
+
+```
+caller (Telegram)
+   |
+   |  /call <bridge_id> <number>
+   v
++----------------+        control (bot API, long poll/webhook)
+|   bot-server   |<-------------------------------------------+
++----------------+                                             |
+   |  approves? checks whitelist for (user, bridge)            |
+   |  tells bridge: "dial +98...", tells caller: "join VC X"   |
+   v                                                            |
++----------------+        audio (MTProto voice chat)      +-----------+
+| shared voice   |<------------------------------------->| bridge-   |
+| chat (group)   |                                        | agent     |
++----------------+                                        +-----------+
+                                                                 |
+                                                          dials/answers
+                                                                 v
+                                                          SIM / GSM modem
+                                                       (Android telephony
+                                                        or AT-command modem)
+```
+
+## Pieces
+
+### 0. Audio library choice
+- Prototype both `pytgcalls` and `TgCaller` early with a trivial
+  "loop my mic into a voice chat" test before writing the real
+  bridge — pick whichever is actually less painful in practice, and
+  measure round-trip latency while we're at it. This is the one part
+  of the plan with no existing reference to copy, so it gets a spike,
+  not a straight build.
+
+### 1. `bot/` — control plane
+- Python, `python-telegram-bot` or `aiogram`.
+- Commands: `/call <number>`, `/hangup`, `/status`, admin commands to
+  manage the whitelist (`/approve <user_id>`, `/revoke <user_id>`,
+  `/bridges`).
+- Whitelist stored per-bridge: which Telegram user IDs may place
+  calls through which bridge. No open access — every caller has to be
+  explicitly approved by the bridge owner before `/call` does
+  anything.
+- On an approved `/call`, creates/reuses a voice chat, sends the
+  bridge a signed instruction ("dial this number, join this VC"), and
+  gives the caller the join link/instruction.
+- Persists: whitelist, bridge registry (bridge_id ↔ owner ↔ pairing
+  secret), call log (who called what, when, duration) — SQLite is
+  enough to start.
+
+### 2. `bridge_agent/` — runs on the device with the SIM
+Two supported targets:
+- **Android (rooted)**: uses Termux + Termux:API for call state and
+  dialing, but call *audio* needs more than that — confirmed via
+  `chenxiaolong/BCR` (an actively maintained open-source call
+  recorder that does exactly this): reading the `VOICE_CALL` audio
+  stream needs the system-only `CAPTURE_AUDIO_OUTPUT` permission,
+  which means installing as a system app (Magisk module) plus an
+  `InCallService` binding for call-state detection. Follow BCR's
+  approach directly rather than reinventing it — it's the clearest
+  working reference for this exact problem.
+- **Linux + GSM/USB modem**: talks AT commands (ATD, ATA, AT+CHUP)
+  over serial (pyserial) to dial/answer, and pulls audio via the
+  modem's audio interface (many USB modems expose a PCM/USB-audio
+  path) into ALSA/PulseAudio.
+- Both variants run the same userbot audio bridge: audio in from the
+  SIM call → encoded → pushed into the shared voice chat; audio from
+  the voice chat → decoded → played into the SIM call leg.
+- Connects to `bot-server` over the same bot's control channel (or a
+  lightweight websocket, TBD) to receive dial instructions and report
+  state.
+
+### 3. `pairing/` — whitelist & trust
+- A bridge is registered once with a pairing secret (shown to the
+  bridge owner at setup time, entered on the device).
+- The bridge owner approves specific Telegram user IDs to call
+  through their bridge. Nobody else's `/call` does anything, even if
+  they know the bot.
+- Optional: per-caller rate limit / call duration cap, since this is
+  a shared community project and abuse (spam calls, long-running
+  calls run up someone's SIM bill) is the main risk.
+
+## Data flow for one call
+
+1. Approved caller sends `/call <bridge_id> <number>` to the bot.
+2. Bot checks whitelist for (caller, bridge). Rejects if not approved.
+3. Bot creates a voice chat (or reuses an idle one), tells the bridge
+   "dial `<number>`, join voice chat `<id>`".
+4. Bridge dials on the SIM, joins the voice chat with its userbot
+   session, starts piping audio both ways.
+5. Bot tells caller "call connecting, join `<voice chat link>`".
+6. Either side hangs up → bridge ends the SIM call → bot tears down
+   the voice chat → logs duration.
+
+## Open questions to resolve before writing code
+- Exact library for the Android call-audio hook (Termux:API limits;
+  might need a small custom root helper / Magisk module).
+- Which GSM modem to target first for the Linux path (matters for AT
+  command quirks and audio routing).
+- Whether the userbot session lives on the bridge owner's own account
+  or a dedicated throwaway account (recommend throwaway, so a call
+  history doesn't pollute the owner's real Telegram account).
