@@ -1,0 +1,50 @@
+import pytest
+
+from bridge_agent.modem import Modem, ModemError
+
+
+class FakePort:
+    def __init__(self, responses):
+        self._responses = list(responses)
+        self.written = []
+
+    def write(self, data: bytes) -> None:
+        self.written.append(data)
+
+    def readline(self) -> bytes:
+        if not self._responses:
+            return b""
+        return self._responses.pop(0)
+
+
+def test_dial_sends_atd_with_number():
+    port = FakePort([b"OK\r\n"])
+    modem = Modem(port)
+    modem.dial("+989121234567")
+    assert port.written[0] == b"ATD+989121234567;\r"
+
+
+def test_hangup_sends_chup():
+    port = FakePort([b"OK\r\n"])
+    modem = Modem(port)
+    modem.hangup()
+    assert port.written[0] == b"AT+CHUP\r"
+
+
+def test_error_response_raises():
+    port = FakePort([b"ERROR\r\n"])
+    modem = Modem(port)
+    with pytest.raises(ModemError):
+        modem.dial("123")
+
+
+def test_ping_true_on_ok():
+    port = FakePort([b"OK\r\n"])
+    modem = Modem(port)
+    assert modem.ping() is True
+
+
+def test_ping_false_on_error():
+    port = FakePort([b"ERROR\r\n"])
+    modem = Modem(port)
+    assert modem.ping() is False
