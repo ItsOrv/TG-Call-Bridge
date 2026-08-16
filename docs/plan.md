@@ -24,3 +24,11 @@ and real — no giant drops.
   dial instructions, reports call state back.
 - No Telegram audio yet — just prove the modem leg works
   (dial out, detect answer, detect hangup) end to end.
+
+## Phase 3 — audio spike, then the real bridge (the hard part)
+- Spike first: trivial "loop mic into a voice chat" test with both
+  `pytgcalls` and `TgCaller`, measure round-trip latency, pick one.
+  Neither library has a track record for this specific use case
+  (live two-way phone audio, not music/one-way playback) — verify
+  before betting the rest of the project on it.
+- If latency turns out too high to hold a real conversation: fall
