@@ -1,0 +1,92 @@
+import sqlite3
+import time
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS bridges (
+    bridge_id TEXT PRIMARY KEY,
+    owner_id INTEGER NOT NULL,
+    secret_hash TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS whitelist (
+    bridge_id TEXT NOT NULL,
+    user_id INTEGER NOT NULL,
+    added_at INTEGER NOT NULL,
+    PRIMARY KEY (bridge_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS calls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    bridge_id TEXT NOT NULL,
+    caller_id INTEGER NOT NULL,
+    number TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER
+);
+"""
+
+
+def connect(path: str) -> sqlite3.Connection:
+    conn = sqlite3.connect(path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.executescript(SCHEMA)
+    conn.commit()
+    return conn
+
+
+def register_bridge(conn, bridge_id: str, owner_id: int, secret_hash: str) -> None:
+    conn.execute(
+        "INSERT INTO bridges (bridge_id, owner_id, secret_hash, created_at) VALUES (?, ?, ?, ?)",
+        (bridge_id, owner_id, secret_hash, int(time.time())),
+    )
+    conn.commit()
+
+
+def get_bridge(conn, bridge_id: str):
+    row = conn.execute(
+        "SELECT bridge_id, owner_id, secret_hash FROM bridges WHERE bridge_id = ?",
+        (bridge_id,),
+    ).fetchone()
+    return row
+
+
+def approve_caller(conn, bridge_id: str, user_id: int) -> None:
+    conn.execute(
+        "INSERT OR IGNORE INTO whitelist (bridge_id, user_id, added_at) VALUES (?, ?, ?)",
+        (bridge_id, user_id, int(time.time())),
+    )
+    conn.commit()
+
+
+def revoke_caller(conn, bridge_id: str, user_id: int) -> None:
+    conn.execute(
+        "DELETE FROM whitelist WHERE bridge_id = ? AND user_id = ?",
+        (bridge_id, user_id),
+    )
+    conn.commit()
+
+
+def is_approved(conn, bridge_id: str, user_id: int) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM whitelist WHERE bridge_id = ? AND user_id = ?",
+        (bridge_id, user_id),
+    ).fetchone()
+    return row is not None
+
+
+def log_call_start(conn, bridge_id: str, caller_id: int, number: str) -> int:
+    cur = conn.execute(
+        "INSERT INTO calls (bridge_id, caller_id, number, started_at) VALUES (?, ?, ?, ?)",
+        (bridge_id, caller_id, number, int(time.time())),
+    )
+    conn.commit()
+    return cur.lastrowid
+
+
+def log_call_end(conn, call_id: int) -> None:
+    conn.execute(
+        "UPDATE calls SET ended_at = ? WHERE id = ?",
+        (int(time.time()), call_id),
+    )
+    conn.commit()
