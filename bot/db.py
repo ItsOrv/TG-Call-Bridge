@@ -57,3 +57,11 @@ def approve_caller(conn, bridge_id: str, user_id: int) -> None:
         (bridge_id, user_id, int(time.time())),
     )
     conn.commit()
+
+
+def revoke_caller(conn, bridge_id: str, user_id: int) -> None:
+    conn.execute(
+        "DELETE FROM whitelist WHERE bridge_id = ? AND user_id = ?",
+        (bridge_id, user_id),
+    )
+    conn.commit()
