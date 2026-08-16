@@ -16,3 +16,11 @@ pretend there's only one path:
   bridge side, streaming raw PCM via a library — checked and confirmed
   current: `pytgcalls` is alive (maintained, pushed within the last
   month) and does support raw/device audio I/O, not just file
+  playback. There's also a newer, actively-promoted alternative,
+  **TgCaller**, pitched by the pytgcalls project itself as the
+  simpler/faster successor — worth prototyping against before locking
+  in a library. Real, unresolved risk: nobody has published real
+  round-trip latency numbers for this path used as an actual phone
+  call (as opposed to a music/voice-chat bot); we won't know if it's
+  usable for a live conversation until we test it ourselves. Also
+  carries standing ToS/ban risk for the userbot account, since
