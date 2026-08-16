@@ -34,3 +34,11 @@ SIM's data session — which kills the very connection call-bridge
 needs to talk to Telegram. Put the bridge on Wi-Fi/Ethernet (or a
 second data SIM) and keep the "call" SIM dedicated to calls.
 
+## Status
+
+Early planning. Nothing runs yet — see `docs/plan.md` and
+`docs/architecture.md`.
+
+## License
+
+TBD (leaning MIT for the reference implementation).
