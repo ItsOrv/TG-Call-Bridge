@@ -85,3 +85,12 @@ caller (Telegram)
   measure round-trip latency while we're at it. This is the one part
   of the plan with no existing reference to copy, so it gets a spike,
   not a straight build.
+
+### 1. `bot/` — control plane
+- Python, `python-telegram-bot` or `aiogram`.
+- Commands: `/call <number>`, `/hangup`, `/status`, admin commands to
+  manage the whitelist (`/approve <user_id>`, `/revoke <user_id>`,
+  `/bridges`).
+- Whitelist stored per-bridge: which Telegram user IDs may place
+  calls through which bridge. No open access — every caller has to be
+  explicitly approved by the bridge owner before `/call` does
