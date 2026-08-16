@@ -1,0 +1,110 @@
+import logging
+import os
+
+from telegram import Update
+from telegram.ext import Application, CommandHandler, ContextTypes
+
+from bot import db
+from pairing import pairing
+
+logging.basicConfig(level=logging.INFO)
+log = logging.getLogger("call-bridge")
+
+DB_PATH = os.environ.get("CALL_BRIDGE_DB", "call-bridge.db")
+
+
+async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.message.reply_text(
+        "call-bridge control bot. /register to set up a bridge, /call <bridge_id> <number> to place a call."
+    )
+
+
+async def cmd_register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
+        await update.message.reply_text("usage: /register <bridge_id>")
+        return
+    bridge_id = context.args[0]
+    conn = context.bot_data["db"]
+    if db.get_bridge(conn, bridge_id) is not None:
+        await update.message.reply_text(f"bridge '{bridge_id}' already exists")
+        return
+    secret = pairing.generate_secret()
+    db.register_bridge(conn, bridge_id, update.effective_user.id, pairing.hash_secret(secret))
+    await update.message.reply_text(
+        f"bridge '{bridge_id}' registered. pairing secret (enter this once on the bridge device, "
+        f"it won't be shown again):\n{secret}"
+    )
+
+
+async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if len(context.args) < 2:
+        await update.message.reply_text("usage: /approve <bridge_id> <user_id>")
+        return
+    bridge_id, user_id = context.args[0], int(context.args[1])
+    conn = context.bot_data["db"]
+    bridge = db.get_bridge(conn, bridge_id)
+    if bridge is None or bridge[1] != update.effective_user.id:
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    db.approve_caller(conn, bridge_id, user_id)
+    await update.message.reply_text(f"{user_id} can now call through '{bridge_id}'")
+
+
+async def cmd_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if len(context.args) < 2:
+        await update.message.reply_text("usage: /revoke <bridge_id> <user_id>")
+        return
+    bridge_id, user_id = context.args[0], int(context.args[1])
+    conn = context.bot_data["db"]
+    bridge = db.get_bridge(conn, bridge_id)
+    if bridge is None or bridge[1] != update.effective_user.id:
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    db.revoke_caller(conn, bridge_id, user_id)
+    await update.message.reply_text(f"{user_id} revoked from '{bridge_id}'")
+
+
+async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if len(context.args) < 2:
+        await update.message.reply_text("usage: /call <bridge_id> <number>")
+        return
+    bridge_id, number = context.args[0], context.args[1]
+    conn = context.bot_data["db"]
+    caller_id = update.effective_user.id
+
+    if db.get_bridge(conn, bridge_id) is None:
+        await update.message.reply_text(f"no such bridge: {bridge_id}")
+        return
+
+    if not db.is_approved(conn, bridge_id, caller_id):
+        await update.message.reply_text("you're not approved to call through this bridge")
+        return
+
+    call_id = db.log_call_start(conn, bridge_id, caller_id, number)
+    # audio bridge isn't wired up yet (see docs/plan.md, phase 3) — for now
+    # this just records the request and confirms the whitelist check passed.
+    log.info("call #%s: %s -> %s via %s", call_id, caller_id, number, bridge_id)
+    await update.message.reply_text(
+        f"approved. call #{call_id} logged, dialing {number} via '{bridge_id}' "
+        f"(audio bridge not wired up yet)"
+    )
+
+
+def build_app(token: str) -> Application:
+    app = Application.builder().token(token).build()
+    app.bot_data["db"] = db.connect(DB_PATH)
+    app.add_handler(CommandHandler("start", cmd_start))
+    app.add_handler(CommandHandler("register", cmd_register))
+    app.add_handler(CommandHandler("approve", cmd_approve))
+    app.add_handler(CommandHandler("revoke", cmd_revoke))
+    app.add_handler(CommandHandler("call", cmd_call))
+    return app
+
+
+def main() -> None:
+    token = os.environ["CALL_BRIDGE_BOT_TOKEN"]
+    build_app(token).run_polling()
+
+
+if __name__ == "__main__":
+    main()
