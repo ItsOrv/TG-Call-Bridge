@@ -41,3 +41,12 @@ async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await update.message.reply_text("usage: /approve <bridge_id> <user_id>")
         return
     bridge_id, user_id = context.args[0], int(context.args[1])
+    conn = context.bot_data["db"]
+    bridge = db.get_bridge(conn, bridge_id)
+    if bridge is None or bridge[1] != update.effective_user.id:
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    db.approve_caller(conn, bridge_id, user_id)
+    await update.message.reply_text(f"{user_id} can now call through '{bridge_id}'")
+
+
