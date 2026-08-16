@@ -42,3 +42,11 @@ class Modem:
         self._send("ATA")
 
     def hangup(self) -> None:
+        self._send("AT+CHUP")
+
+    def ping(self) -> bool:
+        try:
+            self._send("AT")
+            return True
+        except ModemError:
+            return False
