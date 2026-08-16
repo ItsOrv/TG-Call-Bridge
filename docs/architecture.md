@@ -128,3 +128,12 @@ Two supported targets:
 - A bridge is registered once with a pairing secret (shown to the
   bridge owner at setup time, entered on the device).
 - The bridge owner approves specific Telegram user IDs to call
+  through their bridge. Nobody else's `/call` does anything, even if
+  they know the bot.
+- Optional: per-caller rate limit / call duration cap, since this is
+  a shared community project and abuse (spam calls, long-running
+  calls run up someone's SIM bill) is the main risk.
+
+## Data flow for one call
+
+1. Approved caller sends `/call <bridge_id> <number>` to the bot.
