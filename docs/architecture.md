@@ -76,3 +76,12 @@ caller (Telegram)
                                                         or AT-command modem)
 ```
 
+## Pieces
+
+### 0. Audio library choice
+- Prototype both `pytgcalls` and `TgCaller` early with a trivial
+  "loop my mic into a voice chat" test before writing the real
+  bridge — pick whichever is actually less painful in practice, and
+  measure round-trip latency while we're at it. This is the one part
+  of the plan with no existing reference to copy, so it gets a spike,
+  not a straight build.
