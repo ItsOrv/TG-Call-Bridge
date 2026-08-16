@@ -38,3 +38,13 @@ def test_error_response_raises():
         modem.dial("123")
 
 
+def test_ping_true_on_ok():
+    port = FakePort([b"OK\r\n"])
+    modem = Modem(port)
+    assert modem.ping() is True
+
+
+def test_ping_false_on_error():
+    port = FakePort([b"ERROR\r\n"])
+    modem = Modem(port)
+    assert modem.ping() is False
