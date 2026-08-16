@@ -146,3 +146,11 @@ Two supported targets:
 6. Either side hangs up → bridge ends the SIM call → bot tears down
    the voice chat → logs duration.
 
+## Open questions to resolve before writing code
+- Exact library for the Android call-audio hook (Termux:API limits;
+  might need a small custom root helper / Magisk module).
+- Which GSM modem to target first for the Linux path (matters for AT
+  command quirks and audio routing).
+- Whether the userbot session lives on the bridge owner's own account
+  or a dedicated throwaway account (recommend throwaway, so a call
+  history doesn't pollute the owner's real Telegram account).
