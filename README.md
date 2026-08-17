@@ -16,3 +16,12 @@ bridge device. It's just glue between Telegram and a SIM.
 
 ## How it works
 
+- **bridge** — runs next to the SIM (rooted Android phone, or Linux +
+  USB/serial GSM modem). Talks to the Telegram bot, dials/answers
+  calls on command, streams audio both directions.
+- **bot** — the Telegram-facing side. Takes call requests from an
+  approved user, forwards them to a paired bridge, relays audio.
+- **pairing/whitelist** — a bridge only accepts commands from users
+  explicitly approved for it. There is no open "anyone can call"
+  mode by design — an unapproved bot is an open relay for spam calls
+  and abuse, and that gets your SIM banned or worse.
