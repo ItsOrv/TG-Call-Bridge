@@ -33,3 +33,12 @@ pretend there's only one path:
   behavior. Telegram's bot only handles control: who's approved,
   which bridge, what number — and hands the caller a SIP URI/softphone
   config to actually place the call from any SIP client (Linphone,
+  Zoiper). Less "magical" (caller needs a SIP app, not just Telegram),
+  but no dependency on Telegram's undocumented WebRTC internals and no
+  ToS exposure. We looked for existing GSM-to-Telegram bridge projects
+  specifically — the ones that exist are dead or proof-of-concept only
+  (a 2021 Asterisk-forum project with no activity since, a 2-star
+  work-in-progress SIP-to-Telegram bridge on GitHub) — so neither
+  option has a mature reference implementation to build on; we're
+  near the frontier either way.
+
