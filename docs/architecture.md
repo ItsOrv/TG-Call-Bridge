@@ -42,3 +42,11 @@ pretend there's only one path:
   option has a mature reference implementation to build on; we're
   near the frontier either way.
 
+**Decision for v1: build Option A first** (it's the more novel/useful
+part of this project — call entirely through Telegram, no extra app),
+but structure the bridge-agent's audio interface so Option B can be
+swapped in later without touching the SIM/modem code.
+
+This needs its own Telegram account (or a small pool of them) for the
+userbot side — separate from the bot token. That has to be spelled
+out in the README so nobody's surprised later.
