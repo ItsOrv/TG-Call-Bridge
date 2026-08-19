@@ -59,3 +59,12 @@ caller (Telegram)
    |  /call <bridge_id> <number>
    v
 +----------------+        control (bot API, long poll/webhook)
+|   bot-server   |<-------------------------------------------+
++----------------+                                             |
+   |  approves? checks whitelist for (user, bridge)            |
+   |  tells bridge: "dial +98...", tells caller: "join VC X"   |
+   v                                                            |
++----------------+        audio (MTProto voice chat)      +-----------+
+| shared voice   |<------------------------------------->| bridge-   |
+| chat (group)   |                                        | agent     |
++----------------+                                        +-----------+
