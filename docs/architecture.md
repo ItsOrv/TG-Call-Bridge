@@ -50,3 +50,12 @@ swapped in later without touching the SIM/modem code.
 This needs its own Telegram account (or a small pool of them) for the
 userbot side — separate from the bot token. That has to be spelled
 out in the README so nobody's surprised later.
+
+## Components
+
+```
+caller (Telegram)
+   |
+   |  /call <bridge_id> <number>
+   v
++----------------+        control (bot API, long poll/webhook)
