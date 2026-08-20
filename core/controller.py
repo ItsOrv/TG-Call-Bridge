@@ -75,3 +75,11 @@ class CallController:
         db.set_state(self.conn, request.bridge_id, gateways.DIALING)
         db.log_call_dialing(self.conn, call_id)
         return CallHandle(call_id=call_id, bridge_id=request.bridge_id, number=number)
+
+    def mark_answered(self, handle: CallHandle) -> None:
+        db.set_state(self.conn, handle.bridge_id, gateways.IN_CALL)
+        db.log_call_answered(self.conn, handle.call_id)
+        db.clear_failures(self.conn, handle.bridge_id)
+
+    def end_call(self, handle: CallHandle, result: str = "completed") -> None:
+        db.log_call_end(self.conn, handle.call_id, result)
