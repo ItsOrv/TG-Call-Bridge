@@ -159,3 +159,12 @@ def log_call_end(conn, call_id: int, result: str = "completed") -> None:
         "UPDATE calls SET ended_at = ?, result = ? WHERE id = ?",
         (int(time.time()), result, call_id),
     )
+    conn.commit()
+
+
+def active_call_count(conn, bridge_id: str) -> int:
+    row = conn.execute(
+        "SELECT COUNT(*) FROM calls WHERE bridge_id = ? AND ended_at IS NULL",
+        (bridge_id,),
+    ).fetchone()
+    return row[0]
