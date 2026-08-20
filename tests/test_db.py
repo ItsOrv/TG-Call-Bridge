@@ -32,7 +32,7 @@ def test_approval_is_per_bridge():
 def test_call_log_start_and_end():
     conn = make_conn()
     db.register_bridge(conn, "b1", owner_id=1, secret_hash="x")
-    call_id = db.log_call_start(conn, "b1", caller_id=42, number="+98123")
+    call_id = db.log_call_requested(conn, "b1", caller_id=42, number="+98123")
     row = conn.execute("SELECT ended_at FROM calls WHERE id = ?", (call_id,)).fetchone()
     assert row[0] is None
     db.log_call_end(conn, call_id)

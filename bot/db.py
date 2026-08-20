@@ -176,3 +176,11 @@ def recent_call_count(conn, bridge_id: str, caller_id: int, window: int = 3600) 
         "SELECT COUNT(*) FROM calls WHERE bridge_id = ? AND caller_id = ? AND requested_at >= ?",
         (bridge_id, caller_id, since),
     ).fetchone()
+    return row[0]
+
+
+def open_calls(conn, bridge_id: str):
+    return conn.execute(
+        "SELECT id, number, requested_at FROM calls WHERE bridge_id = ? AND ended_at IS NULL",
+        (bridge_id,),
+    ).fetchall()
