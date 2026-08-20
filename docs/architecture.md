@@ -140,7 +140,15 @@ Two supported targets:
   they know the bot.
 - Not optional, implemented in `bot/policy.py`: per-caller rate limit,
   call duration cap, one concurrent call per bridge, emergency-number
-  calls run up someone's SIM bill) is the main risk.
+  blocklist, and an owner kill switch. Abuse (spam calls, or long
+  calls running up someone's SIM bill) is the main risk of handing out
+  a phone line, so these are defaults rather than settings.
+
+### 4. Owner-operated, not a volunteer pool
+Earlier notes in this project floated a pool of volunteer or hidden
+"zombie" devices. That is now explicitly rejected. A device must never
+be placed in a home, office or university without the informed consent
+of the device owner, the SIM subscriber and whoever is responsible for
 
 ## Data flow for one call
 
