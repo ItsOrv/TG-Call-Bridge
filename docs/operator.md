@@ -1,0 +1,71 @@
+# Running a bridge
+
+Read the risk section of the README first. If you skipped it, go back.
+
+## Don't run this on your personal phone
+
+Use a device you can afford to dedicate and, if it comes to it, wipe.
+Not your daily driver, not your personal Telegram account, not a SIM
+registered to someone who hasn't agreed to this.
+
+## The SIM/internet trap
+
+If the bridge gets its internet from the same SIM it dials on, a call
+can tear down that SIM's data session and the bridge drops off
+Telegram mid-call. Symptoms: the bridge goes `offline` in `/bridges`
+exactly when a call starts, calls connect but the control plane never
+sees them answer.
+
+Fix: give the bridge Wi-Fi or Ethernet, or a second data SIM. Keep the
+call SIM for calls only.
+
+## Setup
+
+1. Create a bot with @BotFather, keep the token out of git.
+2. `pip install -r bot/requirements.txt`
+3. `CALL_BRIDGE_BOT_TOKEN=... python -m bot.bot`
+4. Message the bot `/register <bridge_id>`. Save the pairing secret it
+   gives you — it is shown once.
+5. On the bridge device: `pip install -r bridge_agent/requirements.txt`,
+   then point the agent at your serial device and enter the secret.
+6. Nobody can call yet. Approve people one at a time:
+   `/approve <bridge_id> <their_telegram_user_id>`
+
+## Day to day
+
+- `/bridges` — state and how long since the last heartbeat.
+- `/hangup <bridge_id>` — end the call in progress.
+- `/kill <bridge_id>` — cut live calls and disable the bridge. Use this
+  the moment something looks wrong; it's cheap to undo.
+- `/resume <bridge_id>` — re-enable after a kill, or after the bridge
+  quarantined itself following 3 consecutive failures.
+- `/revoke <bridge_id> <user_id>` — remove a caller immediately.
+
+## States you'll see
+
+| State | Meaning |
+|---|---|
+| `offline` | no heartbeat for 90s — device down, or lost its network |
+| `idle` | ready |
+| `dialing` | dialing out |
+| `in_call` | call up |
+| `failed` | last call failed; recovers to idle |
+| `quarantined` | 3 failures in a row, or you killed it — needs `/resume` |
+
+A heartbeat does **not** clear a quarantine. That's deliberate: a
+flapping bridge shouldn't quietly put itself back in rotation.
+
+## Limits, and why they're not configurable yet
+
+One call at a time, 6 calls/hour per caller, 10 minutes per call,
+emergency numbers blocked, no audio recorded. These protect the SIM
+owner more than the caller. If you loosen them, you're the one whose
+SIM gets blocked and whose name is on the account.
+
+## If you're asked to hand over the device
+
+That's a real scenario for a device inside Iran, and it's why the
+project stores no audio and keeps records minimal. What exists on the
+device: which Telegram user IDs are approved, which numbers were
+dialed, and when. Assume the carrier independently has the call
+metadata regardless of what you keep.
