@@ -34,3 +34,12 @@ call SIM for calls only.
 ## Day to day
 
 - `/bridges` — state and how long since the last heartbeat.
+- `/hangup <bridge_id>` — end the call in progress.
+- `/kill <bridge_id>` — cut live calls and disable the bridge. Use this
+  the moment something looks wrong; it's cheap to undo.
+- `/resume <bridge_id>` — re-enable after a kill, or after the bridge
+  quarantined itself following 3 consecutive failures.
+- `/revoke <bridge_id> <user_id>` — remove a caller immediately.
+
+## States you'll see
+
