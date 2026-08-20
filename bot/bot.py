@@ -1,10 +1,17 @@
 import logging
 import os
+import time
 
-from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import (
+    Application,
+    CallbackQueryHandler,
+    CommandHandler,
+    ContextTypes,
+)
 
-from bot import db
+from bot import db, gateways, policy
+from core.controller import CallController, CallDenied, CallRequest
 from pairing import pairing
 
 logging.basicConfig(level=logging.INFO)
@@ -12,10 +19,35 @@ log = logging.getLogger("call-bridge")
 
 DB_PATH = os.environ.get("CALL_BRIDGE_DB", "call-bridge.db")
 
+PRIVACY_NOTICE = (
+    "Before you call: audio leaves Telegram's encryption at the bridge device and "
+    "travels the rest of the way over a normal cellular network. Your carrier sees "
+    "the destination number, time and duration. This tool does not record audio."
+)
+
+
+def _fmt_age(seconds: int) -> str:
+    if seconds < 60:
+        return f"{seconds}s ago"
+    if seconds < 3600:
+        return f"{seconds // 60}m ago"
+    return f"{seconds // 3600}h ago"
+
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(
-        "call-bridge control bot. /register to set up a bridge, /call <bridge_id> <number> to place a call."
+        "call-bridge — place a call over a real SIM from Telegram.\n\n"
+        "Bridge owner:\n"
+        "/register <bridge_id> — set up a bridge and get its pairing secret\n"
+        "/bridges — your bridges and their health\n"
+        "/approve <bridge_id> <user_id> — let someone call through it\n"
+        "/revoke <bridge_id> <user_id> — take that away\n"
+        "/kill <bridge_id> — stop everything now\n"
+        "/resume <bridge_id> — bring it back after a kill or quarantine\n\n"
+        "Caller:\n"
+        "/call <bridge_id> <number> — ask to place a call\n"
+        "/hangup <bridge_id> — end the call in progress\n\n"
+        + PRIVACY_NOTICE
     )
 
 
@@ -31,9 +63,33 @@ async def cmd_register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     secret = pairing.generate_secret()
     db.register_bridge(conn, bridge_id, update.effective_user.id, pairing.hash_secret(secret))
     await update.message.reply_text(
-        f"bridge '{bridge_id}' registered. pairing secret (enter this once on the bridge device, "
-        f"it won't be shown again):\n{secret}"
+        f"bridge '{bridge_id}' registered.\n\n"
+        f"pairing secret — enter this once on the bridge device, it won't be shown again:\n"
+        f"<code>{secret}</code>\n\n"
+        f"nobody can call through this bridge until you /approve them.",
+        parse_mode="HTML",
     )
+
+
+async def cmd_bridges(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    conn = context.bot_data["db"]
+    rows = db.list_bridges(conn, update.effective_user.id)
+    if not rows:
+        await update.message.reply_text("you don't have any bridges. /register <bridge_id>")
+        return
+    now = int(time.time())
+    lines = []
+    for bridge_id, state, last_heartbeat, enabled in rows:
+        effective = gateways.effective_state(state, last_heartbeat, now)
+        age = _fmt_age(now - last_heartbeat) if last_heartbeat else "never"
+        flag = "" if enabled else " (disabled)"
+        lines.append(f"{bridge_id}: {effective}{flag} — heartbeat {age}")
+    await update.message.reply_text("\n".join(lines))
+
+
+def _owns(conn, bridge_id: str, user_id: int) -> bool:
+    bridge = db.get_bridge(conn, bridge_id)
+    return bridge is not None and bridge[1] == user_id
 
 
 async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -42,8 +98,7 @@ async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     bridge_id, user_id = context.args[0], int(context.args[1])
     conn = context.bot_data["db"]
-    bridge = db.get_bridge(conn, bridge_id)
-    if bridge is None or bridge[1] != update.effective_user.id:
+    if not _owns(conn, bridge_id, update.effective_user.id):
         await update.message.reply_text("no such bridge, or you don't own it")
         return
     db.approve_caller(conn, bridge_id, user_id)
@@ -56,48 +111,137 @@ async def cmd_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
     bridge_id, user_id = context.args[0], int(context.args[1])
     conn = context.bot_data["db"]
-    bridge = db.get_bridge(conn, bridge_id)
-    if bridge is None or bridge[1] != update.effective_user.id:
+    if not _owns(conn, bridge_id, update.effective_user.id):
         await update.message.reply_text("no such bridge, or you don't own it")
         return
     db.revoke_caller(conn, bridge_id, user_id)
     await update.message.reply_text(f"{user_id} revoked from '{bridge_id}'")
 
 
+async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
+        await update.message.reply_text("usage: /kill <bridge_id>")
+        return
+    bridge_id = context.args[0]
+    conn = context.bot_data["db"]
+    if not _owns(conn, bridge_id, update.effective_user.id):
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    stopped = context.bot_data["controller"].kill(bridge_id)
+    await update.message.reply_text(
+        f"'{bridge_id}' disabled, {stopped} call(s) cut. /resume {bridge_id} to bring it back."
+    )
+
+
+async def cmd_resume(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
+        await update.message.reply_text("usage: /resume <bridge_id>")
+        return
+    bridge_id = context.args[0]
+    conn = context.bot_data["db"]
+    if not _owns(conn, bridge_id, update.effective_user.id):
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    db.unquarantine(conn, bridge_id)
+    await update.message.reply_text(f"'{bridge_id}' re-enabled")
+
+
 async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if len(context.args) < 2:
         await update.message.reply_text("usage: /call <bridge_id> <number>")
         return
-    bridge_id, number = context.args[0], context.args[1]
+    bridge_id, raw_number = context.args[0], context.args[1]
+    controller = context.bot_data["controller"]
+    request = CallRequest(
+        bridge_id=bridge_id, caller_id=update.effective_user.id, number=raw_number
+    )
+
+    try:
+        number = controller.authorize(request)
+    except CallDenied as exc:
+        await update.message.reply_text(f"can't place that call — {exc}")
+        return
+
+    keyboard = InlineKeyboardMarkup(
+        [
+            [
+                InlineKeyboardButton("call now", callback_data=f"dial:{bridge_id}:{number}"),
+                InlineKeyboardButton("cancel", callback_data="cancel"),
+            ]
+        ]
+    )
+    await update.message.reply_text(
+        f"About to dial <b>{number}</b> through '{bridge_id}'.\n"
+        f"Max call length {policy.MAX_CALL_SECONDS // 60} min.\n\n{PRIVACY_NOTICE}",
+        parse_mode="HTML",
+        reply_markup=keyboard,
+    )
+
+
+async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    await query.answer()
+
+    if query.data == "cancel":
+        await query.edit_message_text("cancelled, nothing was dialed")
+        return
+
+    _, bridge_id, number = query.data.split(":", 2)
+    controller = context.bot_data["controller"]
+    request = CallRequest(
+        bridge_id=bridge_id, caller_id=query.from_user.id, number=number
+    )
+    try:
+        handle = controller.start_call(request)
+    except CallDenied as exc:
+        await query.edit_message_text(f"can't place that call — {exc}")
+        return
+
+    log.info("call #%s: %s -> %s via %s", handle.call_id, query.from_user.id, number, bridge_id)
+    await query.edit_message_text(
+        f"call #{handle.call_id} — dialing {number} through '{bridge_id}'.\n"
+        f"/hangup {bridge_id} to stop.\n\n"
+        f"(audio bridge is not wired up yet — see docs/plan.md)"
+    )
+
+
+async def cmd_hangup(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
+        await update.message.reply_text("usage: /hangup <bridge_id>")
+        return
+    bridge_id = context.args[0]
     conn = context.bot_data["db"]
     caller_id = update.effective_user.id
 
-    if db.get_bridge(conn, bridge_id) is None:
-        await update.message.reply_text(f"no such bridge: {bridge_id}")
+    if not (_owns(conn, bridge_id, caller_id) or db.is_approved(conn, bridge_id, caller_id)):
+        await update.message.reply_text("no such bridge, or you can't use it")
         return
 
-    if not db.is_approved(conn, bridge_id, caller_id):
-        await update.message.reply_text("you're not approved to call through this bridge")
+    open_calls = db.open_calls(conn, bridge_id)
+    if not open_calls:
+        await update.message.reply_text("no call in progress")
         return
-
-    call_id = db.log_call_start(conn, bridge_id, caller_id, number)
-    # audio bridge isn't wired up yet (see docs/plan.md, phase 3) — for now
-    # this just records the request and confirms the whitelist check passed.
-    log.info("call #%s: %s -> %s via %s", call_id, caller_id, number, bridge_id)
-    await update.message.reply_text(
-        f"approved. call #{call_id} logged, dialing {number} via '{bridge_id}' "
-        f"(audio bridge not wired up yet)"
-    )
+    for call_id, _, _ in open_calls:
+        db.log_call_end(conn, call_id, "hungup")
+    db.set_state(conn, bridge_id, gateways.IDLE)
+    await update.message.reply_text("call ended")
 
 
 def build_app(token: str) -> Application:
     app = Application.builder().token(token).build()
-    app.bot_data["db"] = db.connect(DB_PATH)
+    conn = db.connect(DB_PATH)
+    app.bot_data["db"] = conn
+    app.bot_data["controller"] = CallController(conn)
     app.add_handler(CommandHandler("start", cmd_start))
     app.add_handler(CommandHandler("register", cmd_register))
+    app.add_handler(CommandHandler("bridges", cmd_bridges))
     app.add_handler(CommandHandler("approve", cmd_approve))
     app.add_handler(CommandHandler("revoke", cmd_revoke))
+    app.add_handler(CommandHandler("kill", cmd_kill))
+    app.add_handler(CommandHandler("resume", cmd_resume))
     app.add_handler(CommandHandler("call", cmd_call))
+    app.add_handler(CommandHandler("hangup", cmd_hangup))
+    app.add_handler(CallbackQueryHandler(on_button))
     return app
 
 
