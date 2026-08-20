@@ -83,3 +83,12 @@ class CallController:
 
     def end_call(self, handle: CallHandle, result: str = "completed") -> None:
         db.log_call_end(self.conn, handle.call_id, result)
+        if result == "completed":
+            db.set_state(self.conn, handle.bridge_id, gateways.IDLE)
+            return
+        failures = db.bump_failures(self.conn, handle.bridge_id)
+        if gateways.should_quarantine(failures):
+            db.set_state(self.conn, handle.bridge_id, gateways.QUARANTINED)
+        else:
+            db.set_state(self.conn, handle.bridge_id, gateways.IDLE)
+
