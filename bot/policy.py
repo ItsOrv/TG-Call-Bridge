@@ -7,3 +7,12 @@ EMERGENCY_NUMBERS = {
 MAX_CALL_SECONDS = 600
 MAX_CALLS_PER_HOUR = 6
 MAX_CONCURRENT_CALLS = 1
+
+_DIGITS = re.compile(r"[^\d+]")
+
+
+class PolicyError(Exception):
+    pass
+
+
+def normalize_number(raw: str) -> str:
