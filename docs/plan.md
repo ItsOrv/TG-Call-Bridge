@@ -65,6 +65,14 @@ and real — no giant drops.
   test evidence behind each row. Never a blanket "supports rooted
   Android".
 
+## Kill criteria — when to stop
+
+Stop the gateway track and fall back to a plain self-hosted
+Telegram/Matrix-to-SIP client if, after honest attempts:
+
+- two-way audio can't be made reliable on at least two device/OS
+  combinations, or only works via undocumented per-device hacks
+- the only stable path can't touch carrier audio at all
 
 ## Not doing (for now)
 - No hosted service — everyone runs their own bot + bridge.
