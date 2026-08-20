@@ -16,3 +16,12 @@ Telegram mid-call. Symptoms: the bridge goes `offline` in `/bridges`
 exactly when a call starts, calls connect but the control plane never
 sees them answer.
 
+Fix: give the bridge Wi-Fi or Ethernet, or a second data SIM. Keep the
+call SIM for calls only.
+
+## Setup
+
+1. Create a bot with @BotFather, keep the token out of git.
+2. `pip install -r bot/requirements.txt`
+3. `CALL_BRIDGE_BOT_TOKEN=... python -m bot.bot`
+4. Message the bot `/register <bridge_id>`. Save the pairing secret it
