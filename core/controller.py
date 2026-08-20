@@ -1,0 +1,102 @@
+from dataclasses import dataclass
+
+from bot import db, gateways, policy
+
+
+class CallDenied(Exception):
+    pass
+
+
+@dataclass
+class CallRequest:
+    bridge_id: str
+    caller_id: int
+    number: str
+
+
+@dataclass
+class CallHandle:
+    call_id: int
+    bridge_id: str
+    number: str
+
+
+class CallController:
+    """Transport-neutral call rules.
+
+    The Telegram bot is one adapter over this; a Matrix or SIP adapter
+    would reuse it unchanged.
+    """
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def authorize(self, request: CallRequest) -> str:
+        bridge = db.get_bridge(self.conn, request.bridge_id)
+        if bridge is None:
+            raise CallDenied(f"no such bridge: {request.bridge_id}")
+
+        _, _, _, state, last_heartbeat, _, enabled = bridge
+
+        if not enabled:
+            raise CallDenied("this bridge is disabled by its owner")
+
+        if not db.is_approved(self.conn, request.bridge_id, request.caller_id):
+            raise CallDenied("you're not approved to call through this bridge")
+
+        try:
+            number = policy.check_destination(request.number)
+        except policy.PolicyError as exc:
+            raise CallDenied(str(exc)) from exc
+
+        effective = gateways.effective_state(state, last_heartbeat)
+        if effective == gateways.QUARANTINED:
+            raise CallDenied("bridge is quarantined after repeated failures")
+        if effective == gateways.OFFLINE:
+            raise CallDenied("bridge is offline")
+        if effective != gateways.IDLE:
+            raise CallDenied(f"bridge is busy ({effective})")
+
+        try:
+            policy.check_concurrency(db.active_call_count(self.conn, request.bridge_id))
+            policy.check_rate(
+                db.recent_call_count(self.conn, request.bridge_id, request.caller_id)
+            )
+        except policy.PolicyError as exc:
+            raise CallDenied(str(exc)) from exc
+
+        return number
+
+    def start_call(self, request: CallRequest) -> CallHandle:
+        number = self.authorize(request)
+        call_id = db.log_call_requested(
+            self.conn, request.bridge_id, request.caller_id, number
+        )
+        db.set_state(self.conn, request.bridge_id, gateways.DIALING)
+        db.log_call_dialing(self.conn, call_id)
+        return CallHandle(call_id=call_id, bridge_id=request.bridge_id, number=number)
+
+    def mark_answered(self, handle: CallHandle) -> None:
+        db.set_state(self.conn, handle.bridge_id, gateways.IN_CALL)
+        db.log_call_answered(self.conn, handle.call_id)
+        db.clear_failures(self.conn, handle.bridge_id)
+
+    def end_call(self, handle: CallHandle, result: str = "completed") -> None:
+        db.log_call_end(self.conn, handle.call_id, result)
+        if result == "completed":
+            db.set_state(self.conn, handle.bridge_id, gateways.IDLE)
+            return
+        failures = db.bump_failures(self.conn, handle.bridge_id)
+        if gateways.should_quarantine(failures):
+            db.set_state(self.conn, handle.bridge_id, gateways.QUARANTINED)
+        else:
+            db.set_state(self.conn, handle.bridge_id, gateways.IDLE)
+
+    def kill(self, bridge_id: str) -> int:
+        stopped = 0
+        for call_id, _, _ in db.open_calls(self.conn, bridge_id):
+            db.log_call_end(self.conn, call_id, "killed")
+            stopped += 1
+        db.set_enabled(self.conn, bridge_id, False)
+        db.set_state(self.conn, bridge_id, gateways.QUARANTINED)
+        return stopped

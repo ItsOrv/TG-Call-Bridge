@@ -1,0 +1,112 @@
+import pytest
+
+from bot import db, gateways, policy
+from core.controller import CallController, CallDenied, CallRequest
+
+
+def setup_bridge(approved=True, state=gateways.IDLE):
+    conn = db.connect(":memory:")
+    db.register_bridge(conn, "b1", owner_id=1, secret_hash="x")
+    db.record_heartbeat(conn, "b1", state)
+    if approved:
+        db.approve_caller(conn, "b1", 42)
+    return conn, CallController(conn)
+
+
+def req(number="+989121234567"):
+    return CallRequest(bridge_id="b1", caller_id=42, number=number)
+
+
+def test_unapproved_caller_denied():
+    _, ctl = setup_bridge(approved=False)
+    with pytest.raises(CallDenied, match="not approved"):
+        ctl.authorize(req())
+
+
+def test_unknown_bridge_denied():
+    _, ctl = setup_bridge()
+    with pytest.raises(CallDenied, match="no such bridge"):
+        ctl.authorize(CallRequest(bridge_id="nope", caller_id=42, number="+98912"))
+
+
+def test_emergency_number_denied():
+    _, ctl = setup_bridge()
+    with pytest.raises(CallDenied, match="emergency"):
+        ctl.authorize(req("110"))
+
+
+def test_offline_bridge_denied():
+    conn, ctl = setup_bridge()
+    conn.execute("UPDATE bridges SET last_heartbeat = 0 WHERE bridge_id = 'b1'")
+    conn.commit()
+    with pytest.raises(CallDenied, match="offline"):
+        ctl.authorize(req())
+
+
+def test_busy_bridge_denied():
+    conn, ctl = setup_bridge()
+    db.record_heartbeat(conn, "b1", gateways.IN_CALL)
+    with pytest.raises(CallDenied, match="busy"):
+        ctl.authorize(req())
+
+
+def test_disabled_bridge_denied():
+    conn, ctl = setup_bridge()
+    db.set_enabled(conn, "b1", False)
+    with pytest.raises(CallDenied, match="disabled"):
+        ctl.authorize(req())
+
+
+def test_concurrency_blocks_second_call():
+    _, ctl = setup_bridge()
+    ctl.start_call(req())
+    with pytest.raises(CallDenied):
+        ctl.authorize(req())
+
+
+def test_rate_limit_blocks_after_cap():
+    conn, ctl = setup_bridge()
+    for _ in range(policy.MAX_CALLS_PER_HOUR):
+        handle = ctl.start_call(req())
+        ctl.end_call(handle)
+        db.record_heartbeat(conn, "b1", gateways.IDLE)
+    with pytest.raises(CallDenied, match="rate limit"):
+        ctl.authorize(req())
+
+
+def test_successful_call_lifecycle():
+    conn, ctl = setup_bridge()
+    handle = ctl.start_call(req())
+    assert db.get_bridge(conn, "b1")[3] == gateways.DIALING
+    ctl.mark_answered(handle)
+    assert db.get_bridge(conn, "b1")[3] == gateways.IN_CALL
+    ctl.end_call(handle)
+    assert db.get_bridge(conn, "b1")[3] == gateways.IDLE
+    assert db.active_call_count(conn, "b1") == 0
+
+
+def test_repeated_failures_quarantine_bridge():
+    conn, ctl = setup_bridge()
+    for _ in range(gateways.FAILURE_QUARANTINE_THRESHOLD):
+        handle = ctl.start_call(req())
+        ctl.end_call(handle, "failed")
+        db.record_heartbeat(conn, "b1", gateways.IDLE)
+    assert db.get_bridge(conn, "b1")[3] == gateways.QUARANTINED
+
+
+def test_answer_clears_failure_streak():
+    conn, ctl = setup_bridge()
+    handle = ctl.start_call(req())
+    ctl.end_call(handle, "failed")
+    db.record_heartbeat(conn, "b1", gateways.IDLE)
+    handle = ctl.start_call(req())
+    ctl.mark_answered(handle)
+    assert db.get_bridge(conn, "b1")[5] == 0
+
+
+def test_kill_ends_open_calls_and_disables():
+    conn, ctl = setup_bridge()
+    ctl.start_call(req())
+    assert ctl.kill("b1") == 1
+    assert db.active_call_count(conn, "b1") == 0
+    assert db.get_bridge(conn, "b1")[6] == 0
