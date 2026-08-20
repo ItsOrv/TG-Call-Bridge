@@ -42,3 +42,11 @@ def test_offline_bridge_denied():
     with pytest.raises(CallDenied, match="offline"):
         ctl.authorize(req())
 
+
+def test_busy_bridge_denied():
+    conn, ctl = setup_bridge()
+    db.record_heartbeat(conn, "b1", gateways.IN_CALL)
+    with pytest.raises(CallDenied, match="busy"):
+        ctl.authorize(req())
+
+
