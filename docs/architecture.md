@@ -189,6 +189,15 @@ to be replaced by measurements, not quoted as fact:
 | Bridge decode/resample/echo | 25 | 100 |
 | Android vendor audio route | 20 | 75 |
 | Cellular network + modem | 80 | 250 |
+| **Total one-way** | **160** | **590** |
+
+~160 ms one way is a usable conversation. 400–590 ms feels laggy,
+makes interruption awkward and worsens echo. Target **stability before
+minimum delay**: fixed 20 ms media blocks, bounded jitter buffer,
+deterministic resampling, conservative AGC, continuous drift
+correction. Never fall back to "play through the speaker and re-record
+through the mic" — that's echo, room noise and a privacy leak, not a
+service path.
 ## Open questions to resolve before writing code
 - Exact library for the Android call-audio hook (Termux:API limits;
   might need a small custom root helper / Magisk module).
