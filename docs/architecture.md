@@ -94,3 +94,11 @@ caller (Telegram)
 - Whitelist stored per-bridge: which Telegram user IDs may place
   calls through which bridge. No open access — every caller has to be
   explicitly approved by the bridge owner before `/call` does
+  anything.
+- On an approved `/call`, creates/reuses a voice chat, sends the
+  bridge a signed instruction ("dial this number, join this VC"), and
+  gives the caller the join link/instruction.
+- Persists: whitelist, bridge registry (bridge_id ↔ owner ↔ pairing
+  secret), call log (who called what, when, duration) — SQLite is
+  enough to start.
+
