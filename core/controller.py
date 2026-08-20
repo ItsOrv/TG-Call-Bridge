@@ -15,3 +15,11 @@ class CallRequest:
 
 
 @dataclass
+class CallHandle:
+    call_id: int
+    bridge_id: str
+    number: str
+
+
+class CallController:
+    """Transport-neutral call rules.
