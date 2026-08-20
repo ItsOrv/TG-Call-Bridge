@@ -165,6 +165,15 @@ async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     keyboard = InlineKeyboardMarkup(
         [
             [
+                InlineKeyboardButton("call now", callback_data=f"dial:{bridge_id}:{number}"),
+                InlineKeyboardButton("cancel", callback_data="cancel"),
+            ]
+        ]
+    )
+    await update.message.reply_text(
+        f"About to dial <b>{number}</b> through '{bridge_id}'.\n"
+        f"Max call length {policy.MAX_CALL_SECONDS // 60} min.\n\n{PRIVACY_NOTICE}",
+        parse_mode="HTML",
     conn = context.bot_data["db"]
     caller_id = update.effective_user.id
 
