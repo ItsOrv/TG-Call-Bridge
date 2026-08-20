@@ -34,3 +34,12 @@ class LocalControl:
         db.record_heartbeat(self.conn, bridge_id, state)
 
 
+def step(results, name, fn):
+    try:
+        detail = fn()
+        results.append({"step": name, "ok": True, "detail": detail})
+    except Exception as exc:
+        results.append({"step": name, "ok": False, "detail": f"{type(exc).__name__}: {exc}"})
+    return results
+
+
