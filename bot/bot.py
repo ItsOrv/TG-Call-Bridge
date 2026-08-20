@@ -222,14 +222,9 @@ async def cmd_hangup(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         await update.message.reply_text("no call in progress")
         return
     for call_id, _, _ in open_calls:
-    call_id = db.log_call_start(conn, bridge_id, caller_id, number)
-    # audio bridge isn't wired up yet (see docs/plan.md, phase 3) — for now
-    # this just records the request and confirms the whitelist check passed.
-    log.info("call #%s: %s -> %s via %s", call_id, caller_id, number, bridge_id)
-    await update.message.reply_text(
-        f"approved. call #{call_id} logged, dialing {number} via '{bridge_id}' "
-        f"(audio bridge not wired up yet)"
-    )
+        db.log_call_end(conn, call_id, "hungup")
+    db.set_state(conn, bridge_id, gateways.IDLE)
+    await update.message.reply_text("call ended")
 
 
 def build_app(token: str) -> Application:
