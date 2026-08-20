@@ -74,3 +74,10 @@ class BridgeAgent:
         if self.state in (gateways.IN_CALL, gateways.DIALING, gateways.FAILED):
             self._set(gateways.IDLE)
 
+    def on_connection_lost(self) -> None:
+        """Never leave the SIM in an uncontrolled call when the link drops."""
+        if self.state in (gateways.DIALING, gateways.IN_CALL):
+            self.hangup()
+        self.call_started_at = None
+        if self.state != gateways.OFFLINE:
+            self._set(gateways.OFFLINE)
