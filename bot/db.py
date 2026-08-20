@@ -6,7 +6,11 @@ CREATE TABLE IF NOT EXISTS bridges (
     bridge_id TEXT PRIMARY KEY,
     owner_id INTEGER NOT NULL,
     secret_hash TEXT NOT NULL,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'offline',
+    last_heartbeat INTEGER NOT NULL DEFAULT 0,
+    consecutive_failures INTEGER NOT NULL DEFAULT 0,
+    enabled INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS whitelist (
@@ -21,8 +25,10 @@ CREATE TABLE IF NOT EXISTS calls (
     bridge_id TEXT NOT NULL,
     caller_id INTEGER NOT NULL,
     number TEXT NOT NULL,
-    started_at INTEGER NOT NULL,
-    ended_at INTEGER
+    requested_at INTEGER NOT NULL,
+    started_at INTEGER,
+    answered_at INTEGER,
+    ended_at INTEGER,
 );
 """
 
