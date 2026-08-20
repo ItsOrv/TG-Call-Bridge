@@ -199,6 +199,14 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     log.info("call #%s: %s -> %s via %s", handle.call_id, query.from_user.id, number, bridge_id)
     await query.edit_message_text(
+        f"call #{handle.call_id} — dialing {number} through '{bridge_id}'.\n"
+        f"/hangup {bridge_id} to stop.\n\n"
+        f"(audio bridge is not wired up yet — see docs/plan.md)"
+    )
+
+
+async def cmd_hangup(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
     conn = context.bot_data["db"]
     caller_id = update.effective_user.id
 
