@@ -58,3 +58,11 @@ class CallController:
             raise CallDenied(f"bridge is busy ({effective})")
 
         try:
+            policy.check_concurrency(db.active_call_count(self.conn, request.bridge_id))
+            policy.check_rate(
+                db.recent_call_count(self.conn, request.bridge_id, request.caller_id)
+            )
+        except policy.PolicyError as exc:
+            raise CallDenied(str(exc)) from exc
+
+        return number
