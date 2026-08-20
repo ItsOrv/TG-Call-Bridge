@@ -11,12 +11,20 @@ from telegram.ext import (
 )
 
 from bot import db, gateways, policy
+from core.controller import CallController, CallDenied, CallRequest
 from pairing import pairing
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("call-bridge")
 
 DB_PATH = os.environ.get("CALL_BRIDGE_DB", "call-bridge.db")
+
+PRIVACY_NOTICE = (
+    "Before you call: audio leaves Telegram's encryption at the bridge device and "
+    "travels the rest of the way over a normal cellular network. Your carrier sees "
+    "the destination number, time and duration. This tool does not record audio."
+)
+
 
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
