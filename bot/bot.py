@@ -157,6 +157,14 @@ async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     )
 
     try:
+        number = controller.authorize(request)
+    except CallDenied as exc:
+        await update.message.reply_text(f"can't place that call — {exc}")
+        return
+
+    keyboard = InlineKeyboardMarkup(
+        [
+            [
     conn = context.bot_data["db"]
     caller_id = update.effective_user.id
 
