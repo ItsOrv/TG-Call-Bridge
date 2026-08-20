@@ -69,3 +69,12 @@ def main():
     handle = {}
 
     def place():
+        handle["h"] = controller.start_call(CallRequest(BRIDGE, CALLER, "+98 912 123 4567"))
+        agent.dial(handle["h"].number)
+        return f"call #{handle['h'].call_id} to {handle['h'].number}, ATD sent"
+
+    step(results, "approved call dials", place)
+
+    step(results, "second concurrent call is refused", lambda: _denied(
+        controller, CallRequest(BRIDGE, CALLER, "+989121234567")))
+
