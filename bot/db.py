@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS calls (
     started_at INTEGER,
     answered_at INTEGER,
     ended_at INTEGER,
+    result TEXT
 );
 """
 
@@ -51,10 +52,17 @@ def register_bridge(conn, bridge_id: str, owner_id: int, secret_hash: str) -> No
 
 def get_bridge(conn, bridge_id: str):
     row = conn.execute(
-        "SELECT bridge_id, owner_id, secret_hash FROM bridges WHERE bridge_id = ?",
+        "SELECT bridge_id, owner_id, secret_hash, state, last_heartbeat, "
+        "consecutive_failures, enabled FROM bridges WHERE bridge_id = ?",
         (bridge_id,),
     ).fetchone()
     return row
+
+
+def list_bridges(conn, owner_id: int):
+    return conn.execute(
+        "SELECT bridge_id, state, last_heartbeat, enabled FROM bridges "
+        "WHERE owner_id = ? ORDER BY bridge_id",
 
 
 def approve_caller(conn, bridge_id: str, user_id: int) -> None:
