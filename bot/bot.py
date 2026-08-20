@@ -1,10 +1,16 @@
 import logging
 import os
+import time
 
-from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import (
+    Application,
+    CallbackQueryHandler,
+    CommandHandler,
+    ContextTypes,
+)
 
-from bot import db
+from bot import db, gateways, policy
 from pairing import pairing
 
 logging.basicConfig(level=logging.INFO)
