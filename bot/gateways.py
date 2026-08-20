@@ -42,3 +42,11 @@ def is_stale(last_heartbeat: int, now: int | None = None) -> bool:
 def effective_state(state: str, last_heartbeat: int, now: int | None = None) -> str:
     if state == QUARANTINED:
         return QUARANTINED
+    if is_stale(last_heartbeat, now):
+        return OFFLINE
+    return state
+
+
+def is_available(state: str, last_heartbeat: int, now: int | None = None) -> bool:
+    return effective_state(state, last_heartbeat, now) == IDLE
+
