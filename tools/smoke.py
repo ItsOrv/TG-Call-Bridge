@@ -51,3 +51,12 @@ def main():
     controller = CallController(conn)
     results = []
 
+    secret = pairing.generate_secret()
+    db.register_bridge(conn, BRIDGE, OWNER, pairing.hash_secret(secret))
+    step(results, "pairing secret verifies",
+         lambda: pairing.verify_secret(secret, db.get_bridge(conn, BRIDGE)[2]) or _fail())
+
+    step(results, "agent connects and reports idle",
+         lambda: agent.connect() and agent.state)
+
+    step(results, "unapproved caller is refused", lambda: _denied(
