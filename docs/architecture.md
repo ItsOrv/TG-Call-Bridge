@@ -111,3 +111,12 @@ Two supported targets:
   stream needs the system-only `CAPTURE_AUDIO_OUTPUT` permission,
   which means installing as a system app (Magisk module) plus an
   `InCallService` binding for call-state detection. Follow BCR's
+  approach directly rather than reinventing it — it's the clearest
+  working reference for this exact problem.
+- **Linux + GSM/USB modem**: talks AT commands (ATD, ATA, AT+CHUP)
+  over serial (pyserial) to dial/answer, and pulls audio via the
+  modem's audio interface (many USB modems expose a PCM/USB-audio
+  path) into ALSA/PulseAudio.
+- Both variants run the same userbot audio bridge: audio in from the
+  SIM call → encoded → pushed into the shared voice chat; audio from
+  the voice chat → decoded → played into the SIM call leg.
