@@ -43,3 +43,6 @@ def check_rate(recent_call_count: int) -> None:
         raise PolicyError(f"rate limit: max {MAX_CALLS_PER_HOUR} calls per hour")
 
 
+def check_concurrency(active_call_count: int) -> None:
+    if active_call_count >= MAX_CONCURRENT_CALLS:
+        raise PolicyError("a call is already in progress on this bridge")
