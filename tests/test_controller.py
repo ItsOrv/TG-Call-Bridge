@@ -59,3 +59,11 @@ def test_disabled_bridge_denied():
 
 def test_concurrency_blocks_second_call():
     _, ctl = setup_bridge()
+    ctl.start_call(req())
+    with pytest.raises(CallDenied):
+        ctl.authorize(req())
+
+
+def test_rate_limit_blocks_after_cap():
+    conn, ctl = setup_bridge()
+    for _ in range(policy.MAX_CALLS_PER_HOUR):
