@@ -118,3 +118,11 @@ def test_connection_loss_hangs_up_active_call():
     assert modem.hangups == 1
     assert agent.state == gateways.OFFLINE
     assert agent.call_started_at is None
+
+
+def test_connection_loss_while_idle_does_not_dial_modem():
+    agent, modem, _ = make_agent()
+    agent.connect()
+    agent.on_connection_lost()
+    assert modem.hangups == 0
+    assert agent.state == gateways.OFFLINE
