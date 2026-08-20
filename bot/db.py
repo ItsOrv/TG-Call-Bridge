@@ -89,6 +89,15 @@ def set_enabled(conn, bridge_id: str, enabled: bool) -> None:
 
 
 def bump_failures(conn, bridge_id: str) -> int:
+    conn.execute(
+        "UPDATE bridges SET consecutive_failures = consecutive_failures + 1 WHERE bridge_id = ?",
+        (bridge_id,),
+    )
+    conn.commit()
+    row = conn.execute(
+        "SELECT consecutive_failures FROM bridges WHERE bridge_id = ?", (bridge_id,)
+    ).fetchone()
+    return row[0]
 
 
 def approve_caller(conn, bridge_id: str, user_id: int) -> None:
