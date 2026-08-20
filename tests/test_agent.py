@@ -8,3 +8,12 @@ class FakeModem:
         self.alive = alive
         self.dial_fails = dial_fails
         self.hangups = 0
+
+    def ping(self):
+        return self.alive
+
+    def dial(self, number):
+        if self.dial_fails:
+            raise ModemError("no carrier")
+
+    def hangup(self):
