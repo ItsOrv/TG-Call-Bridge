@@ -80,6 +80,11 @@ def record_heartbeat(conn, bridge_id: str, state: str) -> None:
     conn.commit()
 
 
+def unquarantine(conn, bridge_id: str) -> None:
+    conn.execute(
+        "UPDATE bridges SET state = 'idle', consecutive_failures = 0, enabled = 1 "
+        "WHERE bridge_id = ?",
+        (bridge_id,),
     )
     conn.commit()
 
