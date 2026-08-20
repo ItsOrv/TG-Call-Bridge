@@ -60,3 +60,12 @@ def main():
          lambda: agent.connect() and agent.state)
 
     step(results, "unapproved caller is refused", lambda: _denied(
+        controller, CallRequest(BRIDGE, CALLER, "+989121234567")))
+
+    db.approve_caller(conn, BRIDGE, CALLER)
+    step(results, "emergency number is refused", lambda: _denied(
+        controller, CallRequest(BRIDGE, CALLER, "110")))
+
+    handle = {}
+
+    def place():
