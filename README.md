@@ -57,8 +57,15 @@ and keep the call SIM dedicated to calls.
 
 ## What you should know before running this
 
-Early planning. Nothing runs yet — see `docs/plan.md` and
-`docs/architecture.md`.
+**Telegram's encryption ends at the bridge.** Audio has to be decoded
+to put it on the cellular network. The carrier leg is an ordinary
+phone call: your operator sees the destination number, the time and
+the duration. Do not treat the cellular half as private, and do not
+tell anyone else it is.
+
+**Use a dedicated device.** Not your personal phone, not your personal
+Telegram account.
+
 
 ## License
 
