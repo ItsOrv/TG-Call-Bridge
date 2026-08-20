@@ -6,7 +6,11 @@ CREATE TABLE IF NOT EXISTS bridges (
     bridge_id TEXT PRIMARY KEY,
     owner_id INTEGER NOT NULL,
     secret_hash TEXT NOT NULL,
-    created_at INTEGER NOT NULL
+    created_at INTEGER NOT NULL,
+    state TEXT NOT NULL DEFAULT 'offline',
+    last_heartbeat INTEGER NOT NULL DEFAULT 0,
+    consecutive_failures INTEGER NOT NULL DEFAULT 0,
+    enabled INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS whitelist (
@@ -21,8 +25,11 @@ CREATE TABLE IF NOT EXISTS calls (
     bridge_id TEXT NOT NULL,
     caller_id INTEGER NOT NULL,
     number TEXT NOT NULL,
-    started_at INTEGER NOT NULL,
-    ended_at INTEGER
+    requested_at INTEGER NOT NULL,
+    started_at INTEGER,
+    answered_at INTEGER,
+    ended_at INTEGER,
+    result TEXT
 );
 """
 
@@ -45,10 +52,59 @@ def register_bridge(conn, bridge_id: str, owner_id: int, secret_hash: str) -> No
 
 def get_bridge(conn, bridge_id: str):
     row = conn.execute(
-        "SELECT bridge_id, owner_id, secret_hash FROM bridges WHERE bridge_id = ?",
+        "SELECT bridge_id, owner_id, secret_hash, state, last_heartbeat, "
+        "consecutive_failures, enabled FROM bridges WHERE bridge_id = ?",
         (bridge_id,),
     ).fetchone()
     return row
+
+
+def list_bridges(conn, owner_id: int):
+    return conn.execute(
+        "SELECT bridge_id, state, last_heartbeat, enabled FROM bridges "
+        "WHERE owner_id = ? ORDER BY bridge_id",
+        (owner_id,),
+    ).fetchall()
+
+
+def record_heartbeat(conn, bridge_id: str, state: str) -> None:
+    conn.execute(
+        "UPDATE bridges SET state = ?, last_heartbeat = ? WHERE bridge_id = ?",
+        (state, int(time.time()), bridge_id),
+    )
+    conn.commit()
+
+
+def set_state(conn, bridge_id: str, state: str) -> None:
+    conn.execute("UPDATE bridges SET state = ? WHERE bridge_id = ?", (state, bridge_id))
+    conn.commit()
+
+
+def set_enabled(conn, bridge_id: str, enabled: bool) -> None:
+    conn.execute(
+        "UPDATE bridges SET enabled = ? WHERE bridge_id = ?",
+        (1 if enabled else 0, bridge_id),
+    )
+    conn.commit()
+
+
+def bump_failures(conn, bridge_id: str) -> int:
+    conn.execute(
+        "UPDATE bridges SET consecutive_failures = consecutive_failures + 1 WHERE bridge_id = ?",
+        (bridge_id,),
+    )
+    conn.commit()
+    row = conn.execute(
+        "SELECT consecutive_failures FROM bridges WHERE bridge_id = ?", (bridge_id,)
+    ).fetchone()
+    return row[0]
+
+
+def clear_failures(conn, bridge_id: str) -> None:
+    conn.execute(
+        "UPDATE bridges SET consecutive_failures = 0 WHERE bridge_id = ?", (bridge_id,)
+    )
+    conn.commit()
 
 
 def approve_caller(conn, bridge_id: str, user_id: int) -> None:
@@ -75,18 +131,56 @@ def is_approved(conn, bridge_id: str, user_id: int) -> bool:
     return row is not None
 
 
-def log_call_start(conn, bridge_id: str, caller_id: int, number: str) -> int:
+def log_call_requested(conn, bridge_id: str, caller_id: int, number: str) -> int:
     cur = conn.execute(
-        "INSERT INTO calls (bridge_id, caller_id, number, started_at) VALUES (?, ?, ?, ?)",
+        "INSERT INTO calls (bridge_id, caller_id, number, requested_at) VALUES (?, ?, ?, ?)",
         (bridge_id, caller_id, number, int(time.time())),
     )
     conn.commit()
     return cur.lastrowid
 
 
-def log_call_end(conn, call_id: int) -> None:
+def log_call_dialing(conn, call_id: int) -> None:
     conn.execute(
-        "UPDATE calls SET ended_at = ? WHERE id = ?",
-        (int(time.time()), call_id),
+        "UPDATE calls SET started_at = ? WHERE id = ?", (int(time.time()), call_id)
     )
     conn.commit()
+
+
+def log_call_answered(conn, call_id: int) -> None:
+    conn.execute(
+        "UPDATE calls SET answered_at = ? WHERE id = ?", (int(time.time()), call_id)
+    )
+    conn.commit()
+
+
+def log_call_end(conn, call_id: int, result: str = "completed") -> None:
+    conn.execute(
+        "UPDATE calls SET ended_at = ?, result = ? WHERE id = ?",
+        (int(time.time()), result, call_id),
+    )
+    conn.commit()
+
+
+def active_call_count(conn, bridge_id: str) -> int:
+    row = conn.execute(
+        "SELECT COUNT(*) FROM calls WHERE bridge_id = ? AND ended_at IS NULL",
+        (bridge_id,),
+    ).fetchone()
+    return row[0]
+
+
+def recent_call_count(conn, bridge_id: str, caller_id: int, window: int = 3600) -> int:
+    since = int(time.time()) - window
+    row = conn.execute(
+        "SELECT COUNT(*) FROM calls WHERE bridge_id = ? AND caller_id = ? AND requested_at >= ?",
+        (bridge_id, caller_id, since),
+    ).fetchone()
+    return row[0]
+
+
+def open_calls(conn, bridge_id: str):
+    return conn.execute(
+        "SELECT id, number, requested_at FROM calls WHERE bridge_id = ? AND ended_at IS NULL",
+        (bridge_id,),
+    ).fetchall()
