@@ -50,3 +50,6 @@ def effective_state(state: str, last_heartbeat: int, now: int | None = None) -> 
 def is_available(state: str, last_heartbeat: int, now: int | None = None) -> bool:
     return effective_state(state, last_heartbeat, now) == IDLE
 
+
+def should_quarantine(consecutive_failures: int) -> bool:
+    return consecutive_failures >= FAILURE_QUARANTINE_THRESHOLD
