@@ -34,3 +34,11 @@ class FakeControl:
 def make_agent(**kw):
     modem = kw.pop("modem", FakeModem())
     control = kw.pop("control", FakeControl())
+    return BridgeAgent("b1", modem, control, **kw), modem, control
+
+
+def test_connect_goes_idle():
+    agent, _, control = make_agent()
+    assert agent.connect() is True
+    assert agent.state == gateways.IDLE
+    assert control.beats == [("b1", gateways.IDLE)]
