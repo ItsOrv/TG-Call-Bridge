@@ -104,15 +104,23 @@ caller (Telegram)
 
 ### 2. `bridge_agent/` — runs on the device with the SIM
 Two supported targets:
-- **Android (rooted)**: uses Termux + Termux:API for call state and
-  dialing, but call *audio* needs more than that — confirmed via
-  `chenxiaolong/BCR` (an actively maintained open-source call
-  recorder that does exactly this): reading the `VOICE_CALL` audio
-  stream needs the system-only `CAPTURE_AUDIO_OUTPUT` permission,
-  which means installing as a system app (Magisk module) plus an
-  `InCallService` binding for call-state detection. Follow BCR's
-  approach directly rather than reinventing it — it's the clearest
-  working reference for this exact problem.
+- **Android (rooted)**: this is the highest-risk part of the whole
+  project and earlier drafts of this doc oversold it. Correction:
+  `chenxiaolong/BCR` proves the **capture** half only — reading the
+  `VOICE_CALL` stream needs the system-only `CAPTURE_AUDIO_OUTPUT`
+  permission (system app / Magisk module) plus an `InCallService`
+  binding. BCR is a call *recorder*; it never writes audio back into
+  the call. There is **no public Android API that injects PCM into an
+  active carrier call's uplink**, and root does not create one —
+  SELinux and vendor policy still apply. The only documented software
+  route is OEM-specific: AOSP's Crosshatch (Pixel 3) Android 10 audio
+  policy declares a `Telephony Tx` port and an `incall_music_uplink`
+  mix port with `AUDIO_OUTPUT_FLAG_INCALL_MUSIC` routed to it. That is
+  evidence to investigate on one specific build, not a portable
+  method. So: **do not advertise "supports rooted Android."** Support
+  is per *device tuple* — handset model, SoC/modem, baseband, build
+  fingerprint, Android release, radio mode, SIM operator — and passing
+  on one tuple says nothing about any other.
 - **Linux + GSM/USB modem**: talks AT commands (ATD, ATA, AT+CHUP)
   over serial (pyserial) to dial/answer, and pulls audio via the
   modem's audio interface (many USB modems expose a PCM/USB-audio
@@ -130,9 +138,31 @@ Two supported targets:
 - The bridge owner approves specific Telegram user IDs to call
   through their bridge. Nobody else's `/call` does anything, even if
   they know the bot.
-- Optional: per-caller rate limit / call duration cap, since this is
-  a shared community project and abuse (spam calls, long-running
-  calls run up someone's SIM bill) is the main risk.
+- Not optional, implemented in `bot/policy.py`: per-caller rate limit,
+  call duration cap, one concurrent call per bridge, emergency-number
+  blocklist, and an owner kill switch. Abuse (spam calls, or long
+  calls running up someone's SIM bill) is the main risk of handing out
+  a phone line, so these are defaults rather than settings.
+
+### 4. Owner-operated, not a volunteer pool
+Earlier notes in this project floated a pool of volunteer or hidden
+"zombie" devices. That is now explicitly rejected. A device must never
+be placed in a home, office or university without the informed consent
+of the device owner, the SIM subscriber and whoever is responsible for
+the premises. A shared pool also can't assure host consent, SIM
+liability, abuse handling or reliability without rebuilding the exact
+central authority the design was trying to avoid — and it puts the
+person inside Iran at the center of the risk. The unit of deployment
+is **one owner, one bridge, explicitly authorized callers**.
+
+### 5. Trust boundary — say this out loud
+The bridge decodes Telegram media in order to put it on the cellular
+network. **Telegram's end-to-end encryption ends at the bridge.** The
+carrier leg is an ordinary phone call: the operator sees subscriber,
+destination number, time and duration, and Iran's mobile network
+should be assumed to be subject to lawful-intercept capability. The
+project must never imply the cellular half is private, and must not
+record audio.
 
 ## Data flow for one call
 
@@ -146,9 +176,47 @@ Two supported targets:
 6. Either side hangs up → bridge ends the SIM call → bot tears down
    the voice chat → logs duration.
 
+## Latency: what we're actually up against
+
+Two lossy, jitter-prone domains sit back to back — Telegram media in
+one, the cellular leg in the other. Planning envelope per direction,
+to be replaced by measurements, not quoted as fact:
+
+| Contributor | Lab (ms) | Bad day (ms) |
+|---|---:|---:|
+| Telegram framing/codec | 15 | 65 |
+| Internet path + jitter buffer | 20 | 100 |
+| Bridge decode/resample/echo | 25 | 100 |
+| Android vendor audio route | 20 | 75 |
+| Cellular network + modem | 80 | 250 |
+| **Total one-way** | **160** | **590** |
+
+~160 ms one way is a usable conversation. 400–590 ms feels laggy,
+makes interruption awkward and worsens echo. Target **stability before
+minimum delay**: fixed 20 ms media blocks, bounded jitter buffer,
+deterministic resampling, conservative AGC, continuous drift
+correction. Never fall back to "play through the speaker and re-record
+through the mic" — that's echo, room noise and a privacy leak, not a
+service path.
+
+## Go/no-go gates
+
+| Gate | Evidence needed | If it fails |
+|---|---|---|
+| G1 device media route | 30 min full-duplex call on the real SIM, injected + captured PCM, no speaker-mic loop, no global SELinux permissive | stop, or change hardware strategy — don't build a product on an unproven audio path |
+| G2 Telegram endpoint | reproducible in/out Telegram calls with consent | stop bridge work until the client is maintainable |
+| G3 quality | measured one-way delay, jitter, loss, drift, drop rate on the declared tuple | make no usability claims, don't widen support |
+| G4 host safety | dedicated device, no audio retention, kill switch, local-only defaults, carrier-metadata disclosure | no tester distribution |
+| G5 legal | jurisdiction-specific review of the deployment and SIM terms | no operational deployment in Iran |
+
+Order matters: prove G1 on real hardware **before** investing in
+backend, installer, dashboards or any multi-device work. If G1 can't
+be passed, pivot to the SIP/USB-modem architecture (Option B) rather
+than normalizing unsupported Android audio interception.
+
 ## Open questions to resolve before writing code
-- Exact library for the Android call-audio hook (Termux:API limits;
-  might need a small custom root helper / Magisk module).
+- Which single Android device tuple to attempt G1 on (the Crosshatch
+  `incall_music_uplink` route is the lead worth chasing first).
 - Which GSM modem to target first for the Linux path (matters for AT
   command quirks and audio routing).
 - Whether the userbot session lives on the bridge owner's own account
