@@ -16,3 +16,11 @@ def setup_bridge(approved=True, state=gateways.IDLE):
 def req(number="+989121234567"):
     return CallRequest(bridge_id="b1", caller_id=42, number=number)
 
+
+def test_unapproved_caller_denied():
+    _, ctl = setup_bridge(approved=False)
+    with pytest.raises(CallDenied, match="not approved"):
+        ctl.authorize(req())
+
+
+def test_unknown_bridge_denied():
