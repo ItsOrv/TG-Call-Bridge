@@ -51,3 +51,11 @@ def test_connect_fails_when_modem_dead():
 
 
 def test_connect_fails_when_control_unreachable():
+    agent, _, _ = make_agent(control=FakeControl(reachable=False))
+    assert agent.connect() is False
+    assert agent.state == gateways.OFFLINE
+
+
+def test_backoff_grows_and_caps():
+    agent, _, _ = make_agent()
+    seen = [agent.next_backoff() for _ in range(8)]
