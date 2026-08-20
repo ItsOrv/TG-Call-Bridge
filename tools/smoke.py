@@ -140,3 +140,11 @@ def _denied(controller, request):
 
 def _no_audio(conn):
     cols = [r[1] for r in conn.execute("PRAGMA table_info(calls)")]
+    bad = [c for c in cols if "audio" in c.lower() or "record" in c.lower()]
+    if bad:
+        raise AssertionError(f"audio-ish columns present: {bad}")
+    return f"call columns: {','.join(cols)}"
+
+
+if __name__ == "__main__":
+    sys.exit(main())
