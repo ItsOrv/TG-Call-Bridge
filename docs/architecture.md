@@ -158,6 +158,11 @@ is **one owner, one bridge, explicitly authorized callers**.
 ### 5. Trust boundary — say this out loud
 The bridge decodes Telegram media in order to put it on the cellular
 network. **Telegram's end-to-end encryption ends at the bridge.** The
+carrier leg is an ordinary phone call: the operator sees subscriber,
+destination number, time and duration, and Iran's mobile network
+should be assumed to be subject to lawful-intercept capability. The
+project must never imply the cellular half is private, and must not
+record audio.
 
 ## Data flow for one call
 
@@ -171,6 +176,10 @@ network. **Telegram's end-to-end encryption ends at the bridge.** The
 6. Either side hangs up → bridge ends the SIM call → bot tears down
    the voice chat → logs duration.
 
+## Latency: what we're actually up against
+
+Two lossy, jitter-prone domains sit back to back — Telegram media in
+one, the cellular leg in the other. Planning envelope per direction,
 ## Open questions to resolve before writing code
 - Exact library for the Android call-audio hook (Termux:API limits;
   might need a small custom root helper / Magisk module).
