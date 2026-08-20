@@ -84,3 +84,12 @@ def test_failed_dial_lands_in_failed():
     agent, _, _ = make_agent(modem=FakeModem(dial_fails=True))
     agent.connect()
     assert agent.dial("+98912") is False
+    assert agent.state == gateways.FAILED
+
+
+def test_failed_dial_can_recover_to_idle():
+    agent, _, _ = make_agent(modem=FakeModem(dial_fails=True))
+    agent.connect()
+    agent.dial("+98912")
+    agent.hangup()
+    assert agent.state == gateways.IDLE
