@@ -85,3 +85,11 @@ def test_successful_call_lifecycle():
     assert db.active_call_count(conn, "b1") == 0
 
 
+def test_repeated_failures_quarantine_bridge():
+    conn, ctl = setup_bridge()
+    for _ in range(gateways.FAILURE_QUARANTINE_THRESHOLD):
+        handle = ctl.start_call(req())
+        ctl.end_call(handle, "failed")
+        db.record_heartbeat(conn, "b1", gateways.IDLE)
+    assert db.get_bridge(conn, "b1")[3] == gateways.QUARANTINED
+
