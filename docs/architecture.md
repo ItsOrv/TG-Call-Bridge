@@ -198,6 +198,15 @@ deterministic resampling, conservative AGC, continuous drift
 correction. Never fall back to "play through the speaker and re-record
 through the mic" — that's echo, room noise and a privacy leak, not a
 service path.
+
+## Go/no-go gates
+
+| Gate | Evidence needed | If it fails |
+|---|---|---|
+| G1 device media route | 30 min full-duplex call on the real SIM, injected + captured PCM, no speaker-mic loop, no global SELinux permissive | stop, or change hardware strategy — don't build a product on an unproven audio path |
+| G2 Telegram endpoint | reproducible in/out Telegram calls with consent | stop bridge work until the client is maintainable |
+| G3 quality | measured one-way delay, jitter, loss, drift, drop rate on the declared tuple | make no usability claims, don't widen support |
+| G4 host safety | dedicated device, no audio retention, kill switch, local-only defaults, carrier-metadata disclosure | no tester distribution |
 ## Open questions to resolve before writing code
 - Exact library for the Android call-audio hook (Termux:API limits;
   might need a small custom root helper / Magisk module).
