@@ -93,3 +93,12 @@ def test_repeated_failures_quarantine_bridge():
         db.record_heartbeat(conn, "b1", gateways.IDLE)
     assert db.get_bridge(conn, "b1")[3] == gateways.QUARANTINED
 
+
+def test_answer_clears_failure_streak():
+    conn, ctl = setup_bridge()
+    handle = ctl.start_call(req())
+    ctl.end_call(handle, "failed")
+    db.record_heartbeat(conn, "b1", gateways.IDLE)
+    handle = ctl.start_call(req())
+    ctl.mark_answered(handle)
+    assert db.get_bridge(conn, "b1")[5] == 0
