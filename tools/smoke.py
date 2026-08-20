@@ -131,3 +131,12 @@ def _fail():
 
 
 def _denied(controller, request):
+    try:
+        controller.authorize(request)
+    except CallDenied as exc:
+        return f"denied: {exc}"
+    raise AssertionError("call was allowed but should have been denied")
+
+
+def _no_audio(conn):
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(calls)")]
