@@ -43,16 +43,19 @@ owner in trouble. Enforced defaults:
 - 6 calls/hour per caller
 - 10 minute maximum call length
 - emergency numbers blocked
+- owner kill switch (`/kill`) that cuts live calls and disables the bridge
+- three consecutive failures quarantines a bridge
+- no audio is ever recorded
 
 ## Important: don't use the same SIM for internet and the bridge
 
-If the bridge device's own internet connection comes from the *same*
-SIM it's making/receiving calls on, an incoming call can cut that
-SIM's data session — which kills the very connection call-bridge
-needs to talk to Telegram. Put the bridge on Wi-Fi/Ethernet (or a
-second data SIM) and keep the "call" SIM dedicated to calls.
+If the bridge device's internet comes from the **same** SIM it makes
+calls on, an incoming or outgoing call can drop that SIM's data
+session — killing the very connection call-bridge needs to talk to
+Telegram. Put the bridge on Wi-Fi/Ethernet, or use a second data SIM,
+and keep the call SIM dedicated to calls.
 
-## Status
+## What you should know before running this
 
 Early planning. Nothing runs yet — see `docs/plan.md` and
 `docs/architecture.md`.
