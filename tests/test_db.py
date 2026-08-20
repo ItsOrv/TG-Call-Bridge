@@ -46,3 +46,12 @@ def test_call_log_start_and_end():
 def test_cdr_records_each_stage():
     conn = make_conn()
     db.register_bridge(conn, "b1", owner_id=1, secret_hash="x")
+    call_id = db.log_call_requested(conn, "b1", caller_id=42, number="+98123")
+    db.log_call_dialing(conn, call_id)
+    db.log_call_answered(conn, call_id)
+    db.log_call_end(conn, call_id, "completed")
+    row = conn.execute(
+        "SELECT requested_at, started_at, answered_at, ended_at FROM calls WHERE id = ?",
+        (call_id,),
+    ).fetchone()
+    assert all(value is not None for value in row)
