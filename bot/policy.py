@@ -25,3 +25,12 @@ def normalize_number(raw: str) -> str:
         raise PolicyError("number doesn't look like a phone number")
     return number
 
+
+def is_emergency(number: str) -> bool:
+    bare = number.lstrip("+")
+    return bare in EMERGENCY_NUMBERS
+
+
+def check_destination(raw: str) -> str:
+    number = normalize_number(raw)
+    if is_emergency(number):
