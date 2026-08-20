@@ -92,3 +92,11 @@ class CallController:
         else:
             db.set_state(self.conn, handle.bridge_id, gateways.IDLE)
 
+    def kill(self, bridge_id: str) -> int:
+        stopped = 0
+        for call_id, _, _ in db.open_calls(self.conn, bridge_id):
+            db.log_call_end(self.conn, call_id, "killed")
+            stopped += 1
+        db.set_enabled(self.conn, bridge_id, False)
+        db.set_state(self.conn, bridge_id, gateways.QUARANTINED)
+        return stopped
