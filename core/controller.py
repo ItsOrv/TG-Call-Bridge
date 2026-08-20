@@ -40,3 +40,12 @@ class CallController:
 
         if not enabled:
             raise CallDenied("this bridge is disabled by its owner")
+
+        if not db.is_approved(self.conn, request.bridge_id, request.caller_id):
+            raise CallDenied("you're not approved to call through this bridge")
+
+        try:
+            number = policy.check_destination(request.number)
+        except policy.PolicyError as exc:
+            raise CallDenied(str(exc)) from exc
+
