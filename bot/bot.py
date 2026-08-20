@@ -87,6 +87,9 @@ async def cmd_bridges(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     await update.message.reply_text("\n".join(lines))
 
 
+def _owns(conn, bridge_id: str, user_id: int) -> bool:
+    bridge = db.get_bridge(conn, bridge_id)
+    return bridge is not None and bridge[1] == user_id
 
 
 async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -95,8 +98,7 @@ async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     bridge_id, user_id = context.args[0], int(context.args[1])
     conn = context.bot_data["db"]
-    bridge = db.get_bridge(conn, bridge_id)
-    if bridge is None or bridge[1] != update.effective_user.id:
+    if not _owns(conn, bridge_id, update.effective_user.id):
         await update.message.reply_text("no such bridge, or you don't own it")
         return
     db.approve_caller(conn, bridge_id, user_id)
@@ -109,14 +111,15 @@ async def cmd_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
     bridge_id, user_id = context.args[0], int(context.args[1])
     conn = context.bot_data["db"]
-    bridge = db.get_bridge(conn, bridge_id)
-    if bridge is None or bridge[1] != update.effective_user.id:
+    if not _owns(conn, bridge_id, update.effective_user.id):
         await update.message.reply_text("no such bridge, or you don't own it")
         return
     db.revoke_caller(conn, bridge_id, user_id)
     await update.message.reply_text(f"{user_id} revoked from '{bridge_id}'")
 
 
+async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
 async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if len(context.args) < 2:
         await update.message.reply_text("usage: /call <bridge_id> <number>")
