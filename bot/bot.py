@@ -145,11 +145,18 @@ async def cmd_resume(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     db.unquarantine(conn, bridge_id)
     await update.message.reply_text(f"'{bridge_id}' re-enabled")
 
+
 async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if len(context.args) < 2:
         await update.message.reply_text("usage: /call <bridge_id> <number>")
         return
-    bridge_id, number = context.args[0], context.args[1]
+    bridge_id, raw_number = context.args[0], context.args[1]
+    controller = context.bot_data["controller"]
+    request = CallRequest(
+        bridge_id=bridge_id, caller_id=update.effective_user.id, number=raw_number
+    )
+
+    try:
     conn = context.bot_data["db"]
     caller_id = update.effective_user.id
 
