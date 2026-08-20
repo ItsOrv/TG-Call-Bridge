@@ -34,3 +34,12 @@ def is_emergency(number: str) -> bool:
 def check_destination(raw: str) -> str:
     number = normalize_number(raw)
     if is_emergency(number):
+        raise PolicyError("emergency numbers are blocked")
+    return number
+
+
+def check_rate(recent_call_count: int) -> None:
+    if recent_call_count >= MAX_CALLS_PER_HOUR:
+        raise PolicyError(f"rate limit: max {MAX_CALLS_PER_HOUR} calls per hour")
+
+
