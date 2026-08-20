@@ -46,6 +46,8 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "/resume <bridge_id> — bring it back after a kill or quarantine\n\n"
         "Caller:\n"
         "/call <bridge_id> <number> — ask to place a call\n"
+        "/hangup <bridge_id> — end the call in progress\n\n"
+        + PRIVACY_NOTICE
     )
 
 
@@ -61,9 +63,13 @@ async def cmd_register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     secret = pairing.generate_secret()
     db.register_bridge(conn, bridge_id, update.effective_user.id, pairing.hash_secret(secret))
     await update.message.reply_text(
-        f"bridge '{bridge_id}' registered. pairing secret (enter this once on the bridge device, "
-        f"it won't be shown again):\n{secret}"
+        f"bridge '{bridge_id}' registered.\n\n"
+        f"pairing secret — enter this once on the bridge device, it won't be shown again:\n"
+        f"<code>{secret}</code>\n\n"
+        f"nobody can call through this bridge until you /approve them.",
+        parse_mode="HTML",
     )
+
 
 
 async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
