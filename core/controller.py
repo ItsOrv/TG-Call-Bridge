@@ -23,3 +23,12 @@ class CallHandle:
 
 class CallController:
     """Transport-neutral call rules.
+
+    The Telegram bot is one adapter over this; a Matrix or SIP adapter
+    would reuse it unchanged.
+    """
+
+    def __init__(self, conn):
+        self.conn = conn
+
+    def authorize(self, request: CallRequest) -> str:
