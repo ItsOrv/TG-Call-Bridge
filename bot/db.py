@@ -69,8 +69,22 @@ def list_bridges(conn, owner_id: int):
 
 def record_heartbeat(conn, bridge_id: str, state: str) -> None:
     conn.execute(
-        "UPDATE bridges SET state = ?, last_heartbeat = ? WHERE bridge_id = ?",
+        "UPDATE bridges SET state = ?, last_heartbeat = ? "
+        "WHERE bridge_id = ? AND state != 'quarantined'",
         (state, int(time.time()), bridge_id),
+    )
+    conn.execute(
+        "UPDATE bridges SET last_heartbeat = ? WHERE bridge_id = ? AND state = 'quarantined'",
+        (int(time.time()), bridge_id),
+    )
+    conn.commit()
+
+
+def unquarantine(conn, bridge_id: str) -> None:
+    conn.execute(
+        "UPDATE bridges SET state = 'idle', consecutive_failures = 0, enabled = 1 "
+        "WHERE bridge_id = ?",
+        (bridge_id,),
     )
     conn.commit()
 
