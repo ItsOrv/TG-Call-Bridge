@@ -46,21 +46,25 @@ and real — no giant drops.
   `CAPTURE_AUDIO_OUTPUT`, `InCallService`). The **injection half has
   none** — no public API writes PCM into a live carrier uplink.
 - So Phase 4 starts as an experiment on **one device tuple**, chasing
-- This is a second implementation of the same interface, not a
-  rewrite of Phase 2/3.
+  the OEM `incall_music_uplink` route, not as a build task. If it
+  can't be made to work and be documented, don't ship an Android
+  bridge at all — say so and stay on the modem path.
 
 ## Phase 5 — hardening for open-source release
 - Clear setup docs for both bridge types.
 - The internet-vs-SIM warning from the README front and center in
   bridge setup docs, not buried.
-- Abuse guards: per-caller rate limit, max call duration, ability for
-  a bridge owner to revoke access instantly.
+- Abuse guards — done in `bot/policy.py`, keep them as defaults.
 - Legal/README note: this moves real phone traffic across a border;
   local telecom law is the operator's responsibility, not something
   this project can vet for you.
 - Userbot accounts get flagged/banned by Telegram over time (standing
   risk, not one-time) — document rotating burner accounts as routine
   maintenance, not an edge case.
+- Publish a device support table keyed on build fingerprint, with the
+  test evidence behind each row. Never a blanket "supports rooted
+  Android".
+
 
 ## Not doing (for now)
 - No hosted service — everyone runs their own bot + bridge.
