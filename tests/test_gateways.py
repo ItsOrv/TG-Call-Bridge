@@ -30,3 +30,12 @@ def test_stale_heartbeat_reads_as_offline():
     stale = now - (gw.HEARTBEAT_TIMEOUT + 1)
     assert gw.effective_state(gw.IDLE, fresh, now) == gw.IDLE
     assert gw.effective_state(gw.IDLE, stale, now) == gw.OFFLINE
+
+
+def test_quarantine_survives_fresh_heartbeat():
+    now = 10_000
+    assert gw.effective_state(gw.QUARANTINED, now - 1, now) == gw.QUARANTINED
+
+
+def test_availability_requires_idle_and_fresh():
+    now = 10_000
