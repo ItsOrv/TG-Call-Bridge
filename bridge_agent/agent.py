@@ -66,3 +66,11 @@ class BridgeAgent:
         return (now - self.call_started_at) >= self.max_call_seconds
 
     def hangup(self) -> None:
+        try:
+            self.modem.hangup()
+        except ModemError as exc:
+            log.warning("hangup failed, forcing idle: %s", exc)
+        self.call_started_at = None
+        if self.state in (gateways.IN_CALL, gateways.DIALING, gateways.FAILED):
+            self._set(gateways.IDLE)
+
