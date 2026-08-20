@@ -66,6 +66,15 @@ tell anyone else it is.
 **Use a dedicated device.** Not your personal phone, not your personal
 Telegram account.
 
+**Legality is unresolved and depends on where you are.** Converting
+foreign-originated internet calls into local cellular calls may count
+as operating a regulated telecom service in your jurisdiction, and
+SIM contracts often forbid gateway use. Nobody on this project can
+tell you it's safe. If you're placing the device in Iran, understand
+that the person hosting it — not the repository — carries the risk.
+Get local legal advice before doing anything beyond a personal test.
+
+**Never place a device somewhere without consent.** The device owner,
 
 ## License
 
