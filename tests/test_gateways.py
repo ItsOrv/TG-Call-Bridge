@@ -13,3 +13,11 @@ def test_legal_call_lifecycle():
 
 
 def test_illegal_transition_rejected():
+    with pytest.raises(gw.StateError):
+        gw.transition(gw.OFFLINE, gw.IN_CALL)
+    with pytest.raises(gw.StateError):
+        gw.transition(gw.IDLE, gw.IN_CALL)
+
+
+def test_dialing_can_fail():
+    assert gw.transition(gw.DIALING, gw.FAILED) == gw.FAILED
