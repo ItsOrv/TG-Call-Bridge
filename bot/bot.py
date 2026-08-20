@@ -174,6 +174,14 @@ async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         f"About to dial <b>{number}</b> through '{bridge_id}'.\n"
         f"Max call length {policy.MAX_CALL_SECONDS // 60} min.\n\n{PRIVACY_NOTICE}",
         parse_mode="HTML",
+        reply_markup=keyboard,
+    )
+
+
+async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    await query.answer()
+
     conn = context.bot_data["db"]
     caller_id = update.effective_user.id
 
