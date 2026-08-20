@@ -32,3 +32,12 @@ class BridgeAgent:
     def connect(self) -> bool:
         if not self.modem.ping():
             log.warning("modem not responding")
+            return False
+        try:
+            self.control.heartbeat(self.bridge_id, gateways.IDLE)
+        except Exception as exc:
+            log.warning("control plane unreachable: %s", exc)
+            return False
+        self._set(gateways.IDLE)
+        self.backoff = BACKOFF_START
+        return True
