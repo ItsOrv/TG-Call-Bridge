@@ -31,3 +31,11 @@ def test_normal_number_passes():
 
 def test_rate_limit():
     policy.check_rate(0)
+    with pytest.raises(policy.PolicyError):
+        policy.check_rate(policy.MAX_CALLS_PER_HOUR)
+
+
+def test_concurrency_limit():
+    policy.check_concurrency(0)
+    with pytest.raises(policy.PolicyError):
+        policy.check_concurrency(1)
