@@ -113,3 +113,12 @@ def main():
         "generated_at": int(time.time()),
         "policy": {
             "max_call_seconds": policy.MAX_CALL_SECONDS,
+            "max_calls_per_hour": policy.MAX_CALLS_PER_HOUR,
+            "max_concurrent": policy.MAX_CONCURRENT_CALLS,
+        },
+        "steps": results,
+        "passed": sum(1 for r in results if r["ok"]),
+        "total": len(results),
+    }
+    print(json.dumps(report, indent=2))
+    for r in results:
