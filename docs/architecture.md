@@ -114,6 +114,13 @@ Two supported targets:
   active carrier call's uplink**, and root does not create one —
   SELinux and vendor policy still apply. The only documented software
   route is OEM-specific: AOSP's Crosshatch (Pixel 3) Android 10 audio
+  policy declares a `Telephony Tx` port and an `incall_music_uplink`
+  mix port with `AUDIO_OUTPUT_FLAG_INCALL_MUSIC` routed to it. That is
+  evidence to investigate on one specific build, not a portable
+  method. So: **do not advertise "supports rooted Android."** Support
+  is per *device tuple* — handset model, SoC/modem, baseband, build
+  fingerprint, Android release, radio mode, SIM operator — and passing
+  on one tuple says nothing about any other.
 - **Linux + GSM/USB modem**: talks AT commands (ATD, ATA, AT+CHUP)
   over serial (pyserial) to dial/answer, and pulls audio via the
   modem's audio interface (many USB modems expose a PCM/USB-audio
@@ -131,8 +138,8 @@ Two supported targets:
 - The bridge owner approves specific Telegram user IDs to call
   through their bridge. Nobody else's `/call` does anything, even if
   they know the bot.
-- Optional: per-caller rate limit / call duration cap, since this is
-  a shared community project and abuse (spam calls, long-running
+- Not optional, implemented in `bot/policy.py`: per-caller rate limit,
+  call duration cap, one concurrent call per bridge, emergency-number
   calls run up someone's SIM bill) is the main risk.
 
 ## Data flow for one call
