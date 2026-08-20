@@ -101,7 +101,14 @@ Android". See `docs/architecture.md`.
 
 ```
 python3 -m venv .venv && .venv/bin/pip install pytest
+.venv/bin/python -m pytest tests/ -q
+```
+
+## Docs
+
+- `docs/architecture.md` — design, the two audio options, latency budget, go/no-go gates
+- `docs/plan.md` — phase plan
 
 ## License
 
-TBD (leaning MIT for the reference implementation).
+MIT
