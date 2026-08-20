@@ -15,3 +15,12 @@ class BridgeAgent:
 
     `control` needs heartbeat(bridge_id, state) and poll(bridge_id); both may
     raise to signal the control plane is unreachable.
+    """
+
+    def __init__(self, bridge_id: str, modem, control, max_call_seconds: int = 600):
+        self.bridge_id = bridge_id
+        self.modem = modem
+        self.control = control
+        self.max_call_seconds = max_call_seconds
+        self.state = gateways.OFFLINE
+        self.backoff = BACKOFF_START
