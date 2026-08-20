@@ -42,3 +42,12 @@ def test_connect_goes_idle():
     assert agent.connect() is True
     assert agent.state == gateways.IDLE
     assert control.beats == [("b1", gateways.IDLE)]
+
+
+def test_connect_fails_when_modem_dead():
+    agent, _, _ = make_agent(modem=FakeModem(alive=False))
+    assert agent.connect() is False
+    assert agent.state == gateways.OFFLINE
+
+
+def test_connect_fails_when_control_unreachable():
