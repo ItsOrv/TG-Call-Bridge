@@ -81,3 +81,11 @@ def test_heartbeat_and_failure_counters():
     assert db.bump_failures(conn, "b1") == 2
     db.clear_failures(conn, "b1")
     assert db.get_bridge(conn, "b1")[5] == 0
+
+
+def test_disable_bridge():
+    conn = make_conn()
+    db.register_bridge(conn, "b1", owner_id=1, secret_hash="x")
+    assert db.get_bridge(conn, "b1")[6] == 1
+    db.set_enabled(conn, "b1", False)
+    assert db.get_bridge(conn, "b1")[6] == 0
