@@ -137,3 +137,12 @@ Two supported targets:
 ## Data flow for one call
 
 1. Approved caller sends `/call <bridge_id> <number>` to the bot.
+2. Bot checks whitelist for (caller, bridge). Rejects if not approved.
+3. Bot creates a voice chat (or reuses an idle one), tells the bridge
+   "dial `<number>`, join voice chat `<id>`".
+4. Bridge dials on the SIM, joins the voice chat with its userbot
+   session, starts piping audio both ways.
+5. Bot tells caller "call connecting, join `<voice chat link>`".
+6. Either side hangs up → bridge ends the SIM call → bot tears down
+   the voice chat → logs duration.
+
