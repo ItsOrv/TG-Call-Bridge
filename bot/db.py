@@ -98,6 +98,8 @@ def rotate_secret(conn, bridge_id: str, secret_hash: str) -> None:
 
 
 def unpair_bridge(conn, bridge_id: str) -> None:
+    conn.execute(
+        "UPDATE bridges SET secret_hash = '', enabled = 0, state = 'quarantined' "
         "WHERE bridge_id = ?",
         (bridge_id,),
     )
