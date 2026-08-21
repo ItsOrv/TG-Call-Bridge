@@ -59,6 +59,9 @@ def main():
     step(results, "agent connects and reports idle",
          lambda: agent.connect() and agent.state)
 
+    step(results, "wrong secret cannot move a bridge",
+         lambda: _rejected(controller, BRIDGE, "not-the-secret"))
+
     step(results, "unapproved caller is refused", lambda: _denied(
         controller, CallRequest(BRIDGE, CALLER, "+989121234567")))
 
@@ -106,6 +109,12 @@ def main():
         return f"kill cut {stopped} call(s), enabled={db.get_bridge(conn, BRIDGE)[6]}"
 
     step(results, "kill switch cuts live call and disables bridge", kill)
+
+    def unpair():
+        db.unpair_bridge(conn, BRIDGE)
+        return _rejected(controller, BRIDGE, secret)
+
+    step(results, "unpaired device can never reconnect", unpair)
 
     step(results, "no audio columns exist in the schema", lambda: _no_audio(conn))
 
