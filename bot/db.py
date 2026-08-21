@@ -89,6 +89,15 @@ def unquarantine(conn, bridge_id: str) -> None:
     conn.commit()
 
 
+def rotate_secret(conn, bridge_id: str, secret_hash: str) -> None:
+    conn.execute(
+        "UPDATE bridges SET secret_hash = ? WHERE bridge_id = ?",
+        (secret_hash, bridge_id),
+    )
+    conn.commit()
+
+
+def unpair_bridge(conn, bridge_id: str) -> None:
         "WHERE bridge_id = ?",
         (bridge_id,),
     )
