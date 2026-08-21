@@ -13,12 +13,13 @@ BACKOFF_MAX = 60
 class BridgeAgent:
     """Keeps the local SIM in a known state and reports health upstream.
 
-    `control` needs heartbeat(bridge_id, state) and poll(bridge_id); both may
-    raise to signal the control plane is unreachable.
+    `control` needs heartbeat(bridge_id, secret, state) and poll(bridge_id); both
+    may raise to signal the control plane is unreachable.
     """
 
-    def __init__(self, bridge_id: str, modem, control, max_call_seconds: int = 600):
+    def __init__(self, bridge_id: str, secret: str, modem, control, max_call_seconds: int = 600):
         self.bridge_id = bridge_id
+        self.secret = secret
         self.modem = modem
         self.control = control
         self.max_call_seconds = max_call_seconds
@@ -34,7 +35,7 @@ class BridgeAgent:
             log.warning("modem not responding")
             return False
         try:
-            self.control.heartbeat(self.bridge_id, gateways.IDLE)
+            self.control.heartbeat(self.bridge_id, self.secret, gateways.IDLE)
         except Exception as exc:
             log.warning("control plane unreachable: %s", exc)
             return False

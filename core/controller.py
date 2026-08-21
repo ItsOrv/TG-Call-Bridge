@@ -1,9 +1,14 @@
 from dataclasses import dataclass
 
 from bot import db, gateways, policy
+from pairing import pairing
 
 
 class CallDenied(Exception):
+    pass
+
+
+class AuthDenied(Exception):
     pass
 
 
@@ -30,6 +35,18 @@ class CallController:
 
     def __init__(self, conn):
         self.conn = conn
+
+    def authenticate(self, bridge_id: str, secret: str):
+        bridge = db.get_bridge(self.conn, bridge_id)
+        if bridge is None:
+            raise AuthDenied(f"no such bridge: {bridge_id}")
+        if not pairing.verify_secret(secret, bridge[2]):
+            raise AuthDenied("bridge credential rejected")
+        return bridge
+
+    def heartbeat(self, bridge_id: str, secret: str, state: str) -> None:
+        self.authenticate(bridge_id, secret)
+        db.record_heartbeat(self.conn, bridge_id, state)
 
     def authorize(self, request: CallRequest) -> str:
         bridge = db.get_bridge(self.conn, request.bridge_id)
