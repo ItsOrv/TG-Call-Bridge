@@ -31,3 +31,12 @@ def test_unknown_bridge_is_rejected():
 
 
 def test_rotation_invalidates_the_old_secret():
+    conn, controller = setup()
+    db.rotate_secret(conn, "b1", pairing.hash_secret("new-one"))
+    with pytest.raises(AuthDenied):
+        controller.authenticate("b1", "s3cret")
+    assert controller.authenticate("b1", "new-one") is not None
+
+
+def test_unpaired_device_can_never_reconnect():
+    conn, controller = setup()
