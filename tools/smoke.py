@@ -147,6 +147,14 @@ def _denied(controller, request):
     raise AssertionError("call was allowed but should have been denied")
 
 
+def _rejected(controller, bridge_id, secret):
+    try:
+        controller.heartbeat(bridge_id, secret, gateways.IDLE)
+    except AuthDenied as exc:
+        return f"rejected: {exc}"
+    raise AssertionError("credential was accepted but should have been rejected")
+
+
 def _no_audio(conn):
     cols = [r[1] for r in conn.execute("PRAGMA table_info(calls)")]
     bad = [c for c in cols if "audio" in c.lower() or "record" in c.lower()]
