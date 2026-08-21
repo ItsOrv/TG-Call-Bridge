@@ -42,6 +42,8 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "/bridges — your bridges and their health\n"
         "/approve <bridge_id> <user_id> — let someone call through it\n"
         "/revoke <bridge_id> <user_id> — take that away\n"
+        "/rotate <bridge_id> — issue a new pairing secret, old one stops working\n"
+        "/unpair <bridge_id> — the device can never reconnect (lost or seized)\n"
         "/kill <bridge_id> — stop everything now\n"
         "/resume <bridge_id> — bring it back after a kill or quarantine\n\n"
         "Caller:\n"
@@ -116,6 +118,41 @@ async def cmd_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
     db.revoke_caller(conn, bridge_id, user_id)
     await update.message.reply_text(f"{user_id} revoked from '{bridge_id}'")
+
+
+async def cmd_rotate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
+        await update.message.reply_text("usage: /rotate <bridge_id>")
+        return
+    bridge_id = context.args[0]
+    conn = context.bot_data["db"]
+    if not _owns(conn, bridge_id, update.effective_user.id):
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    secret = pairing.generate_secret()
+    db.rotate_secret(conn, bridge_id, pairing.hash_secret(secret))
+    await update.message.reply_text(
+        f"new pairing secret for '{bridge_id}' — the old one no longer works, "
+        f"enter this on the device:\n<code>{secret}</code>",
+        parse_mode="HTML",
+    )
+
+
+async def cmd_unpair(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
+        await update.message.reply_text("usage: /unpair <bridge_id>")
+        return
+    bridge_id = context.args[0]
+    conn = context.bot_data["db"]
+    if not _owns(conn, bridge_id, update.effective_user.id):
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    stopped = context.bot_data["controller"].kill(bridge_id)
+    db.unpair_bridge(conn, bridge_id)
+    await update.message.reply_text(
+        f"'{bridge_id}' unpaired, {stopped} call(s) cut. That device can't reconnect. "
+        f"/rotate {bridge_id} issues a new secret if you get it back."
+    )
 
 
 async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -237,6 +274,8 @@ def build_app(token: str) -> Application:
     app.add_handler(CommandHandler("bridges", cmd_bridges))
     app.add_handler(CommandHandler("approve", cmd_approve))
     app.add_handler(CommandHandler("revoke", cmd_revoke))
+    app.add_handler(CommandHandler("rotate", cmd_rotate))
+    app.add_handler(CommandHandler("unpair", cmd_unpair))
     app.add_handler(CommandHandler("kill", cmd_kill))
     app.add_handler(CommandHandler("resume", cmd_resume))
     app.add_handler(CommandHandler("call", cmd_call))
