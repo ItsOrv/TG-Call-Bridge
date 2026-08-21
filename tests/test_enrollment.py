@@ -49,3 +49,11 @@ def test_unpaired_device_can_never_reconnect():
 def test_resume_does_not_restore_an_unpaired_credential():
     conn, controller = setup()
     db.unpair_bridge(conn, "b1")
+    db.unquarantine(conn, "b1")
+    with pytest.raises(AuthDenied):
+        controller.authenticate("b1", "s3cret")
+
+
+def test_empty_hash_never_verifies():
+    assert pairing.verify_secret("", "") is False
+    assert pairing.verify_secret("anything", "") is False
