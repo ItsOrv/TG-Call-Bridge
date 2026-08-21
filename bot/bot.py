@@ -42,6 +42,8 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         "/bridges — your bridges and their health\n"
         "/approve <bridge_id> <user_id> — let someone call through it\n"
         "/revoke <bridge_id> <user_id> — take that away\n"
+        "/rotate <bridge_id> — issue a new pairing secret, old one stops working\n"
+        "/unpair <bridge_id> — the device can never reconnect (lost or seized)\n"
         "/kill <bridge_id> — stop everything now\n"
         "/resume <bridge_id> — bring it back after a kill or quarantine\n\n"
         "Caller:\n"
@@ -116,6 +118,13 @@ async def cmd_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
     db.revoke_caller(conn, bridge_id, user_id)
     await update.message.reply_text(f"{user_id} revoked from '{bridge_id}'")
+
+
+async def cmd_rotate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
+        await update.message.reply_text("usage: /rotate <bridge_id>")
+        return
+    bridge_id = context.args[0]
 
 
 async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
