@@ -13,3 +13,12 @@ def setup(secret="s3cret"):
 
 def test_heartbeat_needs_the_right_secret():
     conn, controller = setup()
+    controller.heartbeat("b1", "s3cret", gateways.IDLE)
+    assert db.get_bridge(conn, "b1")[3] == gateways.IDLE
+
+
+def test_wrong_secret_cannot_move_a_bridge():
+    conn, controller = setup()
+    with pytest.raises(AuthDenied):
+        controller.heartbeat("b1", "guess", gateways.IDLE)
+    assert db.get_bridge(conn, "b1")[3] == gateways.OFFLINE
