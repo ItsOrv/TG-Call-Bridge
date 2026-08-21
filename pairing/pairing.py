@@ -11,4 +11,8 @@ def hash_secret(secret: str) -> str:
 
 
 def verify_secret(secret: str, secret_hash: str) -> bool:
-    return hashlib.sha256(secret.encode("utf-8")).hexdigest() == secret_hash
+    if not secret_hash:
+        return False
+    return secrets.compare_digest(
+        hashlib.sha256(secret.encode("utf-8")).hexdigest(), secret_hash
+    )
