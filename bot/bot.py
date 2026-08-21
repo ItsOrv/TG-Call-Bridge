@@ -134,6 +134,15 @@ async def cmd_rotate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await update.message.reply_text(
         f"new pairing secret for '{bridge_id}' — the old one no longer works, "
         f"enter this on the device:\n<code>{secret}</code>",
+        parse_mode="HTML",
+    )
+
+
+async def cmd_unpair(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
+        await update.message.reply_text("usage: /unpair <bridge_id>")
+        return
+    bridge_id = context.args[0]
 
 
 async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
