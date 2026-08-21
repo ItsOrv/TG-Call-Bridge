@@ -7,7 +7,7 @@ sys.path.insert(0, ".")
 from bot import db, gateways, policy
 from bridge_agent.agent import BridgeAgent
 from bridge_agent.modem import Modem
-from core.controller import CallController, CallDenied, CallRequest
+from core.controller import AuthDenied, CallController, CallDenied, CallRequest
 from pairing import pairing
 
 OWNER = 1
@@ -27,11 +27,11 @@ class LoopbackPort:
 
 
 class LocalControl:
-    def __init__(self, conn):
-        self.conn = conn
+    def __init__(self, controller):
+        self.controller = controller
 
-    def heartbeat(self, bridge_id, state):
-        db.record_heartbeat(self.conn, bridge_id, state)
+    def heartbeat(self, bridge_id, secret, state):
+        self.controller.heartbeat(bridge_id, secret, state)
 
 
 def step(results, name, fn):
@@ -47,11 +47,11 @@ def main():
     conn = db.connect(":memory:")
     port = LoopbackPort()
     modem = Modem(port, timeout=1.0)
-    agent = BridgeAgent(BRIDGE, modem, LocalControl(conn))
     controller = CallController(conn)
+    secret = pairing.generate_secret()
+    agent = BridgeAgent(BRIDGE, secret, modem, LocalControl(controller))
     results = []
 
-    secret = pairing.generate_secret()
     db.register_bridge(conn, BRIDGE, OWNER, pairing.hash_secret(secret))
     step(results, "pairing secret verifies",
          lambda: pairing.verify_secret(secret, db.get_bridge(conn, BRIDGE)[2]) or _fail())
