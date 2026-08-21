@@ -40,6 +40,9 @@ call SIM for calls only.
 - `/resume <bridge_id>` — re-enable after a kill, or after the bridge
   quarantined itself following 3 consecutive failures.
 - `/revoke <bridge_id> <user_id>` — remove a caller immediately.
+- `/rotate <bridge_id>` — new pairing secret; the old one stops working at once.
+- `/unpair <bridge_id>` — the device can never reconnect. `/resume` does
+  **not** undo it; only `/rotate` issues a working credential again.
 
 ## States you'll see
 
@@ -69,3 +72,7 @@ project stores no audio and keeps records minimal. What exists on the
 device: which Telegram user IDs are approved, which numbers were
 dialed, and when. Assume the carrier independently has the call
 metadata regardless of what you keep.
+
+The moment the device leaves your control, run `/unpair <bridge_id>`.
+The secret on it stops authenticating, so whoever holds it can't report
+state or take calls through your bot.

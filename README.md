@@ -39,6 +39,7 @@ is an open relay for spam calls, and that gets the SIM blocked or the
 owner in trouble. Enforced defaults:
 
 - explicit per-bridge caller allowlist
+- per-device pairing secret, rotatable and revocable — no shared password
 - one call at a time per bridge
 - 6 calls/hour per caller
 - 10 minute maximum call length
@@ -83,6 +84,7 @@ all knowingly agree. No hidden devices.
 | Piece | State |
 |---|---|
 | Caller approval / whitelist | working, tested |
+| Device enrollment, rotation, revocation | working, tested |
 | Call policy (rate, duration, concurrency, emergency block) | working, tested |
 | Gateway health, quarantine, kill switch | working, tested |
 | Call records | working, tested |

@@ -14,6 +14,8 @@ and real — no giant drops.
 - Gateway health state machine with heartbeat timeout and quarantine
   after 3 consecutive failures.
 - Transport-neutral `CallController` so Telegram is one adapter.
+- Device enrollment: per-bridge secret, authenticated heartbeat,
+  `/rotate` and `/unpair` so a lost device is cut off centrally.
 - SQLite: bridges + state, whitelist, per-stage call records.
 - `tools/smoke.py` runs the whole flow end to end and prints a report.
 
@@ -87,6 +89,10 @@ and test harness — they're the reusable part.
 
 ## Not doing (for now)
 - No hosted service — everyone runs their own bot + bridge.
+- No multi-gateway pool scheduler with leases. It only pays off with
+  several bridges under one control plane; with one owner and an
+  unproven audio path it would be scheduling calls that can't carry
+  voice yet. Revisit after G1.
 - No payments/billing. Charging for calls turns this into a telecom
   service with an operator, an invoice trail and a licensing question;
   the legal position isn't there yet. Revisit only after G5.
