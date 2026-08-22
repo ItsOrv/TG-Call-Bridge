@@ -32,3 +32,12 @@ and real — no giant drops.
   (live two-way phone audio, not music/one-way playback) — verify
   before betting the rest of the project on it.
 - If latency turns out too high to hold a real conversation: fall
+  back to Option B from `architecture.md` (SIP/VoIP bridge via
+  `chan_dongle`/Asterisk, Telegram for control only) instead of
+  forcing the voice-chat approach to work.
+- Userbot session joins a Telegram voice chat, pipes modem audio
+  in/out of it.
+- Get one full call working manually: caller in the voice chat hears
+  the far end ring and pick up, both sides hear each other.
+
+## Phase 4 — Android bridge-agent
