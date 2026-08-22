@@ -15,3 +15,12 @@ and real — no giant drops.
   audio or a modem.
 - SQLite schema: bridges, whitelist entries, call log.
 - Unit tests for the whitelist logic (this is the part that matters
+  most for safety — get it right first).
+
+## Phase 2 — bridge-agent, Linux + GSM modem path
+- Pick one cheap/common USB GSM modem to target first.
+- AT-command dial/answer/hangup over serial.
+- Wire it to the control plane: bridge registers itself, receives
+  dial instructions, reports call state back.
+- No Telegram audio yet — just prove the modem leg works
+  (dial out, detect answer, detect hangup) end to end.
