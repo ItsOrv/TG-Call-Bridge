@@ -41,3 +41,11 @@ and real — no giant drops.
   the far end ring and pick up, both sides hear each other.
 
 ## Phase 4 — Android bridge-agent
+- Same control/audio contract as the Linux agent, implemented for a
+  rooted Android phone. Follow `chenxiaolong/BCR`'s approach (Magisk
+  module, `CAPTURE_AUDIO_OUTPUT` system permission, `InCallService`
+  for call state) rather than reinventing the audio-access method.
+- This is a second implementation of the same interface, not a
+  rewrite of Phase 2/3.
+
+## Phase 5 — hardening for open-source release
