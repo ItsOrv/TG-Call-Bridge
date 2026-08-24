@@ -31,3 +31,12 @@ def connect(path: str) -> sqlite3.Connection:
     conn = sqlite3.connect(path)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA)
+    conn.commit()
+    return conn
+
+
+def register_bridge(conn, bridge_id: str, owner_id: int, secret_hash: str) -> None:
+    conn.execute(
+        "INSERT INTO bridges (bridge_id, owner_id, secret_hash, created_at) VALUES (?, ?, ?, ?)",
+        (bridge_id, owner_id, secret_hash, int(time.time())),
+    )
