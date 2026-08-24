@@ -14,3 +14,12 @@ CREATE TABLE IF NOT EXISTS whitelist (
     user_id INTEGER NOT NULL,
     added_at INTEGER NOT NULL,
     PRIMARY KEY (bridge_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS calls (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    bridge_id TEXT NOT NULL,
+    caller_id INTEGER NOT NULL,
+    number TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    ended_at INTEGER
