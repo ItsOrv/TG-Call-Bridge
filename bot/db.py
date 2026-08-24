@@ -23,3 +23,11 @@ CREATE TABLE IF NOT EXISTS calls (
     number TEXT NOT NULL,
     started_at INTEGER NOT NULL,
     ended_at INTEGER
+);
+"""
+
+
+def connect(path: str) -> sqlite3.Connection:
+    conn = sqlite3.connect(path)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.executescript(SCHEMA)
