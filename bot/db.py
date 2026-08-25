@@ -65,3 +65,12 @@ def revoke_caller(conn, bridge_id: str, user_id: int) -> None:
         (bridge_id, user_id),
     )
     conn.commit()
+
+
+def is_approved(conn, bridge_id: str, user_id: int) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM whitelist WHERE bridge_id = ? AND user_id = ?",
+        (bridge_id, user_id),
+    ).fetchone()
+    return row is not None
+
