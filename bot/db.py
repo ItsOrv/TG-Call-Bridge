@@ -74,3 +74,11 @@ def is_approved(conn, bridge_id: str, user_id: int) -> bool:
     ).fetchone()
     return row is not None
 
+
+def log_call_start(conn, bridge_id: str, caller_id: int, number: str) -> int:
+    cur = conn.execute(
+        "INSERT INTO calls (bridge_id, caller_id, number, started_at) VALUES (?, ?, ?, ?)",
+        (bridge_id, caller_id, number, int(time.time())),
+    )
+    conn.commit()
+    return cur.lastrowid
