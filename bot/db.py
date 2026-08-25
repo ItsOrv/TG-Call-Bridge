@@ -48,3 +48,12 @@ def get_bridge(conn, bridge_id: str):
         "SELECT bridge_id, owner_id, secret_hash FROM bridges WHERE bridge_id = ?",
         (bridge_id,),
     ).fetchone()
+    return row
+
+
+def approve_caller(conn, bridge_id: str, user_id: int) -> None:
+    conn.execute(
+        "INSERT OR IGNORE INTO whitelist (bridge_id, user_id, added_at) VALUES (?, ?, ?)",
+        (bridge_id, user_id, int(time.time())),
+    )
+    conn.commit()
