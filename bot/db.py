@@ -82,3 +82,11 @@ def log_call_start(conn, bridge_id: str, caller_id: int, number: str) -> int:
     )
     conn.commit()
     return cur.lastrowid
+
+
+def log_call_end(conn, call_id: int) -> None:
+    conn.execute(
+        "UPDATE calls SET ended_at = ? WHERE id = ?",
+        (int(time.time()), call_id),
+    )
+    conn.commit()
