@@ -50,3 +50,11 @@ async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     await update.message.reply_text(f"{user_id} can now call through '{bridge_id}'")
 
 
+async def cmd_revoke(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if len(context.args) < 2:
+        await update.message.reply_text("usage: /revoke <bridge_id> <user_id>")
+        return
+    bridge_id, user_id = context.args[0], int(context.args[1])
+    conn = context.bot_data["db"]
+    bridge = db.get_bridge(conn, bridge_id)
+    if bridge is None or bridge[1] != update.effective_user.id:
