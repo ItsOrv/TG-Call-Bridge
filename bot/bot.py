@@ -92,3 +92,12 @@ async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 def build_app(token: str) -> Application:
     app = Application.builder().token(token).build()
+    app.bot_data["db"] = db.connect(DB_PATH)
+    app.add_handler(CommandHandler("start", cmd_start))
+    app.add_handler(CommandHandler("register", cmd_register))
+    app.add_handler(CommandHandler("approve", cmd_approve))
+    app.add_handler(CommandHandler("revoke", cmd_revoke))
+    app.add_handler(CommandHandler("call", cmd_call))
+    return app
+
+
