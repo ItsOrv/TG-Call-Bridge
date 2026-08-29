@@ -33,3 +33,12 @@ class Modem:
         response = "\n".join(lines)
         if "ERROR" in response:
             raise ModemError(response or "no response from modem")
+        return response
+
+    def dial(self, number: str) -> None:
+        self._send(f"ATD{number};")
+
+    def answer(self) -> None:
+        self._send("ATA")
+
+    def hangup(self) -> None:
