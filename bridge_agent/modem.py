@@ -24,3 +24,12 @@ class Modem:
         lines = []
         deadline = time.monotonic() + self.timeout
         while time.monotonic() < deadline:
+            line = self.port.readline().decode("ascii", errors="ignore").strip()
+            if not line:
+                continue
+            lines.append(line)
+            if line in ("OK", "ERROR") or line.startswith("+CME ERROR") or line.startswith("NO CARRIER"):
+                break
+        response = "\n".join(lines)
+        if "ERROR" in response:
+            raise ModemError(response or "no response from modem")
