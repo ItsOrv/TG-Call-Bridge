@@ -8,3 +8,13 @@ class FakePort:
         self._responses = list(responses)
         self.written = []
 
+    def write(self, data: bytes) -> None:
+        self.written.append(data)
+
+    def readline(self) -> bytes:
+        if not self._responses:
+            return b""
+        return self._responses.pop(0)
+
+
+def test_dial_sends_atd_with_number():
