@@ -16,3 +16,12 @@ class PolicyError(Exception):
 
 
 def normalize_number(raw: str) -> str:
+    number = _DIGITS.sub("", raw.strip())
+    if number.startswith("00"):
+        number = "+" + number[2:]
+    if not number:
+        raise PolicyError("empty number")
+    if not re.fullmatch(r"\+?\d{3,15}", number):
+        raise PolicyError("number doesn't look like a phone number")
+    return number
+
