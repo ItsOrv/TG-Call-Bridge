@@ -4,3 +4,12 @@ from bot import policy
 
 
 def test_normalize_strips_separators():
+    assert policy.normalize_number("+98 912 123 4567") == "+989121234567"
+    assert policy.normalize_number("021-1234-5678") == "02112345678"
+
+
+def test_normalize_converts_00_prefix():
+    assert policy.normalize_number("0098912123456") == "+98912123456"
+
+
+def test_normalize_rejects_junk():
