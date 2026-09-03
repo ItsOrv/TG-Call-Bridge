@@ -13,3 +13,12 @@ def test_normalize_converts_00_prefix():
 
 
 def test_normalize_rejects_junk():
+    with pytest.raises(policy.PolicyError):
+        policy.normalize_number("hello")
+    with pytest.raises(policy.PolicyError):
+        policy.normalize_number("")
+
+
+def test_emergency_numbers_blocked():
+    for number in ("110", "112", "115", "911"):
+        with pytest.raises(policy.PolicyError):
