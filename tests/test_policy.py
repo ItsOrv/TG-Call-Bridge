@@ -22,3 +22,12 @@ def test_normalize_rejects_junk():
 def test_emergency_numbers_blocked():
     for number in ("110", "112", "115", "911"):
         with pytest.raises(policy.PolicyError):
+            policy.check_destination(number)
+
+
+def test_normal_number_passes():
+    assert policy.check_destination("+98 912 123 4567") == "+989121234567"
+
+
+def test_rate_limit():
+    policy.check_rate(0)
