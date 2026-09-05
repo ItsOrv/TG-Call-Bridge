@@ -33,3 +33,12 @@ def transition(current: str, target: str) -> str:
         raise StateError(f"illegal transition {current} -> {target}")
     return target
 
+
+def is_stale(last_heartbeat: int, now: int | None = None) -> bool:
+    now = int(time.time()) if now is None else now
+    return (now - last_heartbeat) > HEARTBEAT_TIMEOUT
+
+
+def effective_state(state: str, last_heartbeat: int, now: int | None = None) -> str:
+    if state == QUARANTINED:
+        return QUARANTINED
