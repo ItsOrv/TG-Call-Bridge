@@ -24,3 +24,12 @@ class StateError(Exception):
     pass
 
 
+def can_transition(current: str, target: str) -> bool:
+    return target in _ALLOWED.get(current, set())
+
+
+def transition(current: str, target: str) -> str:
+    if not can_transition(current, target):
+        raise StateError(f"illegal transition {current} -> {target}")
+    return target
+
