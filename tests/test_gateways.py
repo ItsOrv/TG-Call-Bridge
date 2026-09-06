@@ -21,3 +21,12 @@ def test_illegal_transition_rejected():
 
 def test_dialing_can_fail():
     assert gw.transition(gw.DIALING, gw.FAILED) == gw.FAILED
+    assert gw.transition(gw.FAILED, gw.IDLE) == gw.IDLE
+
+
+def test_stale_heartbeat_reads_as_offline():
+    now = 10_000
+    fresh = now - 10
+    stale = now - (gw.HEARTBEAT_TIMEOUT + 1)
+    assert gw.effective_state(gw.IDLE, fresh, now) == gw.IDLE
+    assert gw.effective_state(gw.IDLE, stale, now) == gw.OFFLINE
