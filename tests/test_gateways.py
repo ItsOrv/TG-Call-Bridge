@@ -39,3 +39,11 @@ def test_quarantine_survives_fresh_heartbeat():
 
 def test_availability_requires_idle_and_fresh():
     now = 10_000
+    assert gw.is_available(gw.IDLE, now - 5, now) is True
+    assert gw.is_available(gw.IN_CALL, now - 5, now) is False
+    assert gw.is_available(gw.IDLE, now - 500, now) is False
+
+
+def test_quarantine_threshold():
+    assert gw.should_quarantine(gw.FAILURE_QUARANTINE_THRESHOLD - 1) is False
+    assert gw.should_quarantine(gw.FAILURE_QUARANTINE_THRESHOLD) is True
