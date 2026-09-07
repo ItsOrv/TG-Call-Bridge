@@ -80,6 +80,15 @@ def set_state(conn, bridge_id: str, state: str) -> None:
     conn.commit()
 
 
+def set_enabled(conn, bridge_id: str, enabled: bool) -> None:
+    conn.execute(
+        "UPDATE bridges SET enabled = ? WHERE bridge_id = ?",
+        (1 if enabled else 0, bridge_id),
+    )
+    conn.commit()
+
+
+def bump_failures(conn, bridge_id: str) -> int:
 
 
 def approve_caller(conn, bridge_id: str, user_id: int) -> None:
