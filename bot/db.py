@@ -63,6 +63,15 @@ def list_bridges(conn, owner_id: int):
     return conn.execute(
         "SELECT bridge_id, state, last_heartbeat, enabled FROM bridges "
         "WHERE owner_id = ? ORDER BY bridge_id",
+        (owner_id,),
+    ).fetchall()
+
+
+def record_heartbeat(conn, bridge_id: str, state: str) -> None:
+    conn.execute(
+        "UPDATE bridges SET state = ?, last_heartbeat = ? WHERE bridge_id = ?",
+        (state, int(time.time()), bridge_id),
+    )
 
 
 def approve_caller(conn, bridge_id: str, user_id: int) -> None:
