@@ -72,6 +72,14 @@ def record_heartbeat(conn, bridge_id: str, state: str) -> None:
         "UPDATE bridges SET state = ?, last_heartbeat = ? WHERE bridge_id = ?",
         (state, int(time.time()), bridge_id),
     )
+    conn.commit()
+
+
+def set_state(conn, bridge_id: str, state: str) -> None:
+    conn.execute("UPDATE bridges SET state = ? WHERE bridge_id = ?", (state, bridge_id))
+    conn.commit()
+
+
 
 
 def approve_caller(conn, bridge_id: str, user_id: int) -> None:
