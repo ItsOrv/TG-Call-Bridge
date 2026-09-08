@@ -100,6 +100,13 @@ def bump_failures(conn, bridge_id: str) -> int:
     return row[0]
 
 
+def clear_failures(conn, bridge_id: str) -> None:
+    conn.execute(
+        "UPDATE bridges SET consecutive_failures = 0 WHERE bridge_id = ?", (bridge_id,)
+    )
+    conn.commit()
+
+
 def approve_caller(conn, bridge_id: str, user_id: int) -> None:
     conn.execute(
         "INSERT OR IGNORE INTO whitelist (bridge_id, user_id, added_at) VALUES (?, ?, ?)",
@@ -124,9 +131,9 @@ def is_approved(conn, bridge_id: str, user_id: int) -> bool:
     return row is not None
 
 
-def log_call_start(conn, bridge_id: str, caller_id: int, number: str) -> int:
+def log_call_requested(conn, bridge_id: str, caller_id: int, number: str) -> int:
     cur = conn.execute(
-        "INSERT INTO calls (bridge_id, caller_id, number, started_at) VALUES (?, ?, ?, ?)",
+        "INSERT INTO calls (bridge_id, caller_id, number, requested_at) VALUES (?, ?, ?, ?)",
         (bridge_id, caller_id, number, int(time.time())),
     )
     conn.commit()
