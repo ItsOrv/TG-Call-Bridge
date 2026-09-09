@@ -36,5 +36,13 @@ def test_call_log_start_and_end():
     row = conn.execute("SELECT ended_at FROM calls WHERE id = ?", (call_id,)).fetchone()
     assert row[0] is None
     db.log_call_end(conn, call_id)
-    row = conn.execute("SELECT ended_at FROM calls WHERE id = ?", (call_id,)).fetchone()
+    row = conn.execute(
+        "SELECT ended_at, result FROM calls WHERE id = ?", (call_id,)
+    ).fetchone()
     assert row[0] is not None
+    assert row[1] == "completed"
+
+
+def test_cdr_records_each_stage():
+    conn = make_conn()
+    db.register_bridge(conn, "b1", owner_id=1, secret_hash="x")
