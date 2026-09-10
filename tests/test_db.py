@@ -55,3 +55,11 @@ def test_cdr_records_each_stage():
         (call_id,),
     ).fetchone()
     assert all(value is not None for value in row)
+
+
+def test_active_and_recent_call_counts():
+    conn = make_conn()
+    db.register_bridge(conn, "b1", owner_id=1, secret_hash="x")
+    call_id = db.log_call_requested(conn, "b1", caller_id=42, number="+98123")
+    assert db.active_call_count(conn, "b1") == 1
+    assert db.recent_call_count(conn, "b1", 42) == 1
