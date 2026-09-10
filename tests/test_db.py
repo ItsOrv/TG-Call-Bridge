@@ -72,3 +72,12 @@ def test_heartbeat_and_failure_counters():
     conn = make_conn()
     db.register_bridge(conn, "b1", owner_id=1, secret_hash="x")
     row = db.get_bridge(conn, "b1")
+    assert row[3] == "offline"
+    db.record_heartbeat(conn, "b1", "idle")
+    row = db.get_bridge(conn, "b1")
+    assert row[3] == "idle"
+    assert row[4] > 0
+    assert db.bump_failures(conn, "b1") == 1
+    assert db.bump_failures(conn, "b1") == 2
+    db.clear_failures(conn, "b1")
+    assert db.get_bridge(conn, "b1")[5] == 0
