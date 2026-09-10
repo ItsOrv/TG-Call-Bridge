@@ -63,3 +63,12 @@ def test_active_and_recent_call_counts():
     call_id = db.log_call_requested(conn, "b1", caller_id=42, number="+98123")
     assert db.active_call_count(conn, "b1") == 1
     assert db.recent_call_count(conn, "b1", 42) == 1
+    db.log_call_end(conn, call_id)
+    assert db.active_call_count(conn, "b1") == 0
+    assert db.recent_call_count(conn, "b1", 42) == 1
+
+
+def test_heartbeat_and_failure_counters():
+    conn = make_conn()
+    db.register_bridge(conn, "b1", owner_id=1, secret_hash="x")
+    row = db.get_bridge(conn, "b1")
