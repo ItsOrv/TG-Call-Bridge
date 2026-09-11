@@ -32,3 +32,11 @@ class CallController:
         self.conn = conn
 
     def authorize(self, request: CallRequest) -> str:
+        bridge = db.get_bridge(self.conn, request.bridge_id)
+        if bridge is None:
+            raise CallDenied(f"no such bridge: {request.bridge_id}")
+
+        _, _, _, state, last_heartbeat, _, enabled = bridge
+
+        if not enabled:
+            raise CallDenied("this bridge is disabled by its owner")
