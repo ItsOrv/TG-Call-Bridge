@@ -66,3 +66,12 @@ class CallController:
             raise CallDenied(str(exc)) from exc
 
         return number
+
+    def start_call(self, request: CallRequest) -> CallHandle:
+        number = self.authorize(request)
+        call_id = db.log_call_requested(
+            self.conn, request.bridge_id, request.caller_id, number
+        )
+        db.set_state(self.conn, request.bridge_id, gateways.DIALING)
+        db.log_call_dialing(self.conn, call_id)
+        return CallHandle(call_id=call_id, bridge_id=request.bridge_id, number=number)
