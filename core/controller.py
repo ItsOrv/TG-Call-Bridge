@@ -49,3 +49,12 @@ class CallController:
         except policy.PolicyError as exc:
             raise CallDenied(str(exc)) from exc
 
+        effective = gateways.effective_state(state, last_heartbeat)
+        if effective == gateways.QUARANTINED:
+            raise CallDenied("bridge is quarantined after repeated failures")
+        if effective == gateways.OFFLINE:
+            raise CallDenied("bridge is offline")
+        if effective != gateways.IDLE:
+            raise CallDenied(f"bridge is busy ({effective})")
+
+        try:
