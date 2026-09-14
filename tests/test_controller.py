@@ -50,3 +50,12 @@ def test_busy_bridge_denied():
         ctl.authorize(req())
 
 
+def test_disabled_bridge_denied():
+    conn, ctl = setup_bridge()
+    db.set_enabled(conn, "b1", False)
+    with pytest.raises(CallDenied, match="disabled"):
+        ctl.authorize(req())
+
+
+def test_concurrency_blocks_second_call():
+    _, ctl = setup_bridge()
