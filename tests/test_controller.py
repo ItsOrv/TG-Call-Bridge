@@ -24,3 +24,12 @@ def test_unapproved_caller_denied():
 
 
 def test_unknown_bridge_denied():
+    _, ctl = setup_bridge()
+    with pytest.raises(CallDenied, match="no such bridge"):
+        ctl.authorize(CallRequest(bridge_id="nope", caller_id=42, number="+98912"))
+
+
+def test_emergency_number_denied():
+    _, ctl = setup_bridge()
+    with pytest.raises(CallDenied, match="emergency"):
+        ctl.authorize(req("110"))
