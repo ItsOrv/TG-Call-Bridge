@@ -33,3 +33,12 @@ def test_emergency_number_denied():
     _, ctl = setup_bridge()
     with pytest.raises(CallDenied, match="emergency"):
         ctl.authorize(req("110"))
+
+
+def test_offline_bridge_denied():
+    conn, ctl = setup_bridge()
+    conn.execute("UPDATE bridges SET last_heartbeat = 0 WHERE bridge_id = 'b1'")
+    conn.commit()
+    with pytest.raises(CallDenied, match="offline"):
+        ctl.authorize(req())
+
