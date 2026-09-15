@@ -76,3 +76,12 @@ def test_rate_limit_blocks_after_cap():
 
 def test_successful_call_lifecycle():
     conn, ctl = setup_bridge()
+    handle = ctl.start_call(req())
+    assert db.get_bridge(conn, "b1")[3] == gateways.DIALING
+    ctl.mark_answered(handle)
+    assert db.get_bridge(conn, "b1")[3] == gateways.IN_CALL
+    ctl.end_call(handle)
+    assert db.get_bridge(conn, "b1")[3] == gateways.IDLE
+    assert db.active_call_count(conn, "b1") == 0
+
+
