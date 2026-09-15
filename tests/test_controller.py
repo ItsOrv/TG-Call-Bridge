@@ -67,3 +67,12 @@ def test_concurrency_blocks_second_call():
 def test_rate_limit_blocks_after_cap():
     conn, ctl = setup_bridge()
     for _ in range(policy.MAX_CALLS_PER_HOUR):
+        handle = ctl.start_call(req())
+        ctl.end_call(handle)
+        db.record_heartbeat(conn, "b1", gateways.IDLE)
+    with pytest.raises(CallDenied, match="rate limit"):
+        ctl.authorize(req())
+
+
+def test_successful_call_lifecycle():
+    conn, ctl = setup_bridge()
