@@ -102,3 +102,11 @@ def test_answer_clears_failure_streak():
     handle = ctl.start_call(req())
     ctl.mark_answered(handle)
     assert db.get_bridge(conn, "b1")[5] == 0
+
+
+def test_kill_ends_open_calls_and_disables():
+    conn, ctl = setup_bridge()
+    ctl.start_call(req())
+    assert ctl.kill("b1") == 1
+    assert db.active_call_count(conn, "b1") == 0
+    assert db.get_bridge(conn, "b1")[6] == 0
