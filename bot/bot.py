@@ -26,10 +26,18 @@ PRIVACY_NOTICE = (
 )
 
 
+def _fmt_age(seconds: int) -> str:
+    if seconds < 60:
+        return f"{seconds}s ago"
+    if seconds < 3600:
+        return f"{seconds // 60}m ago"
+    return f"{seconds // 3600}h ago"
+
 
 async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(
-        "call-bridge control bot. /register to set up a bridge, /call <bridge_id> <number> to place a call."
+        "call-bridge — place a call over a real SIM from Telegram.\n\n"
+        "Bridge owner:\n"
     )
 
 
