@@ -38,6 +38,14 @@ async def cmd_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(
         "call-bridge — place a call over a real SIM from Telegram.\n\n"
         "Bridge owner:\n"
+        "/register <bridge_id> — set up a bridge and get its pairing secret\n"
+        "/bridges — your bridges and their health\n"
+        "/approve <bridge_id> <user_id> — let someone call through it\n"
+        "/revoke <bridge_id> <user_id> — take that away\n"
+        "/kill <bridge_id> — stop everything now\n"
+        "/resume <bridge_id> — bring it back after a kill or quarantine\n\n"
+        "Caller:\n"
+        "/call <bridge_id> <number> — ask to place a call\n"
     )
 
 
