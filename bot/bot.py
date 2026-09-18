@@ -71,6 +71,15 @@ async def cmd_register(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     )
 
 
+async def cmd_bridges(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    conn = context.bot_data["db"]
+    rows = db.list_bridges(conn, update.effective_user.id)
+    if not rows:
+        await update.message.reply_text("you don't have any bridges. /register <bridge_id>")
+        return
+    now = int(time.time())
+    lines = []
+
 
 async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if len(context.args) < 2:
