@@ -79,6 +79,14 @@ async def cmd_bridges(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         return
     now = int(time.time())
     lines = []
+    for bridge_id, state, last_heartbeat, enabled in rows:
+        effective = gateways.effective_state(state, last_heartbeat, now)
+        age = _fmt_age(now - last_heartbeat) if last_heartbeat else "never"
+        flag = "" if enabled else " (disabled)"
+        lines.append(f"{bridge_id}: {effective}{flag} — heartbeat {age}")
+    await update.message.reply_text("\n".join(lines))
+
+
 
 
 async def cmd_approve(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
