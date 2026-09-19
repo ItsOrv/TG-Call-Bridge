@@ -136,6 +136,15 @@ async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 async def cmd_resume(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not context.args:
         await update.message.reply_text("usage: /resume <bridge_id>")
+        return
+    bridge_id = context.args[0]
+    conn = context.bot_data["db"]
+    if not _owns(conn, bridge_id, update.effective_user.id):
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    db.unquarantine(conn, bridge_id)
+    await update.message.reply_text(f"'{bridge_id}' re-enabled")
+
 async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if len(context.args) < 2:
         await update.message.reply_text("usage: /call <bridge_id> <number>")
