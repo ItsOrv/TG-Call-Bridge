@@ -128,6 +128,14 @@ async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         await update.message.reply_text("no such bridge, or you don't own it")
         return
     stopped = context.bot_data["controller"].kill(bridge_id)
+    await update.message.reply_text(
+        f"'{bridge_id}' disabled, {stopped} call(s) cut. /resume {bridge_id} to bring it back."
+    )
+
+
+async def cmd_resume(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not context.args:
+        await update.message.reply_text("usage: /resume <bridge_id>")
 async def cmd_call(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if len(context.args) < 2:
         await update.message.reply_text("usage: /call <bridge_id> <number>")
