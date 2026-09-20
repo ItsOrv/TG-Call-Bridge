@@ -182,6 +182,15 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     query = update.callback_query
     await query.answer()
 
+    if query.data == "cancel":
+        await query.edit_message_text("cancelled, nothing was dialed")
+        return
+
+    _, bridge_id, number = query.data.split(":", 2)
+    controller = context.bot_data["controller"]
+    request = CallRequest(
+        bridge_id=bridge_id, caller_id=query.from_user.id, number=number
+    )
     conn = context.bot_data["db"]
     caller_id = update.effective_user.id
 
