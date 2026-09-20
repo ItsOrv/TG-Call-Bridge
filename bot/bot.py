@@ -191,6 +191,14 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     request = CallRequest(
         bridge_id=bridge_id, caller_id=query.from_user.id, number=number
     )
+    try:
+        handle = controller.start_call(request)
+    except CallDenied as exc:
+        await query.edit_message_text(f"can't place that call — {exc}")
+        return
+
+    log.info("call #%s: %s -> %s via %s", handle.call_id, query.from_user.id, number, bridge_id)
+    await query.edit_message_text(
     conn = context.bot_data["db"]
     caller_id = update.effective_user.id
 
