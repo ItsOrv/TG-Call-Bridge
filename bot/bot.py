@@ -229,12 +229,19 @@ async def cmd_hangup(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
 def build_app(token: str) -> Application:
     app = Application.builder().token(token).build()
-    app.bot_data["db"] = db.connect(DB_PATH)
+    conn = db.connect(DB_PATH)
+    app.bot_data["db"] = conn
+    app.bot_data["controller"] = CallController(conn)
     app.add_handler(CommandHandler("start", cmd_start))
     app.add_handler(CommandHandler("register", cmd_register))
+    app.add_handler(CommandHandler("bridges", cmd_bridges))
     app.add_handler(CommandHandler("approve", cmd_approve))
     app.add_handler(CommandHandler("revoke", cmd_revoke))
+    app.add_handler(CommandHandler("kill", cmd_kill))
+    app.add_handler(CommandHandler("resume", cmd_resume))
     app.add_handler(CommandHandler("call", cmd_call))
+    app.add_handler(CommandHandler("hangup", cmd_hangup))
+    app.add_handler(CallbackQueryHandler(on_button))
     return app
 
 
