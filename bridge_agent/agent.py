@@ -24,3 +24,11 @@ class BridgeAgent:
         self.max_call_seconds = max_call_seconds
         self.state = gateways.OFFLINE
         self.backoff = BACKOFF_START
+        self.call_started_at = None
+
+    def _set(self, target: str) -> None:
+        self.state = gateways.transition(self.state, target)
+
+    def connect(self) -> bool:
+        if not self.modem.ping():
+            log.warning("modem not responding")
