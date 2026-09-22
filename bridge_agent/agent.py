@@ -41,3 +41,11 @@ class BridgeAgent:
         self._set(gateways.IDLE)
         self.backoff = BACKOFF_START
         return True
+
+    def next_backoff(self) -> int:
+        current = self.backoff
+        self.backoff = min(self.backoff * 2, BACKOFF_MAX)
+        return current
+
+    def dial(self, number: str) -> bool:
+        self._set(gateways.DIALING)
