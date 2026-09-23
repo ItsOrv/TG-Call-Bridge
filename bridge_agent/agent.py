@@ -58,3 +58,11 @@ class BridgeAgent:
         self.call_started_at = time.monotonic()
         self._set(gateways.IN_CALL)
         return True
+
+    def call_expired(self, now: float | None = None) -> bool:
+        if self.call_started_at is None:
+            return False
+        now = time.monotonic() if now is None else now
+        return (now - self.call_started_at) >= self.max_call_seconds
+
+    def hangup(self) -> None:
