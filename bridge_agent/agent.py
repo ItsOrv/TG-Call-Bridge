@@ -49,3 +49,12 @@ class BridgeAgent:
 
     def dial(self, number: str) -> bool:
         self._set(gateways.DIALING)
+        try:
+            self.modem.dial(number)
+        except ModemError as exc:
+            log.warning("dial failed: %s", exc)
+            self._set(gateways.FAILED)
+            return False
+        self.call_started_at = time.monotonic()
+        self._set(gateways.IN_CALL)
+        return True
