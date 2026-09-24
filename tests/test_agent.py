@@ -17,3 +17,11 @@ class FakeModem:
             raise ModemError("no carrier")
 
     def hangup(self):
+        self.hangups += 1
+
+
+class FakeControl:
+    def __init__(self, reachable=True):
+        self.reachable = reachable
+        self.beats = []
+
