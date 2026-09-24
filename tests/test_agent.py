@@ -25,3 +25,12 @@ class FakeControl:
         self.reachable = reachable
         self.beats = []
 
+    def heartbeat(self, bridge_id, state):
+        if not self.reachable:
+            raise OSError("network down")
+        self.beats.append((bridge_id, state))
+
+
+def make_agent(**kw):
+    modem = kw.pop("modem", FakeModem())
+    control = kw.pop("control", FakeControl())
