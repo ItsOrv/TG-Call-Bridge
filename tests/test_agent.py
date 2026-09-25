@@ -59,3 +59,11 @@ def test_connect_fails_when_control_unreachable():
 def test_backoff_grows_and_caps():
     agent, _, _ = make_agent()
     seen = [agent.next_backoff() for _ in range(8)]
+    assert seen[0] == 2
+    assert seen[1] == 4
+    assert max(seen) <= 60
+    assert seen[-1] == 60
+
+
+def test_successful_connect_resets_backoff():
+    agent, _, _ = make_agent()
