@@ -67,3 +67,12 @@ def test_backoff_grows_and_caps():
 
 def test_successful_connect_resets_backoff():
     agent, _, _ = make_agent()
+    agent.next_backoff()
+    agent.next_backoff()
+    agent.connect()
+    assert agent.next_backoff() == 2
+
+
+def test_dial_reaches_in_call():
+    agent, _, _ = make_agent()
+    agent.connect()
