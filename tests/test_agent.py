@@ -101,3 +101,12 @@ def test_call_expires_after_cap():
     agent.dial("+98912")
     start = agent.call_started_at
     assert agent.call_expired(start + 599) is False
+    assert agent.call_expired(start + 601) is True
+
+
+def test_no_expiry_without_a_call():
+    agent, _, _ = make_agent()
+    agent.connect()
+    assert agent.call_expired() is False
+
+
