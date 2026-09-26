@@ -76,3 +76,11 @@ def test_successful_connect_resets_backoff():
 def test_dial_reaches_in_call():
     agent, _, _ = make_agent()
     agent.connect()
+    assert agent.dial("+98912") is True
+    assert agent.state == gateways.IN_CALL
+
+
+def test_failed_dial_lands_in_failed():
+    agent, _, _ = make_agent(modem=FakeModem(dial_fails=True))
+    agent.connect()
+    assert agent.dial("+98912") is False
