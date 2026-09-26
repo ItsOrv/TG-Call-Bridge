@@ -110,3 +110,11 @@ def test_no_expiry_without_a_call():
     assert agent.call_expired() is False
 
 
+def test_connection_loss_hangs_up_active_call():
+    agent, modem, _ = make_agent()
+    agent.connect()
+    agent.dial("+98912")
+    agent.on_connection_lost()
+    assert modem.hangups == 1
+    assert agent.state == gateways.OFFLINE
+    assert agent.call_started_at is None
