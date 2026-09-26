@@ -93,3 +93,11 @@ def test_failed_dial_can_recover_to_idle():
     agent.dial("+98912")
     agent.hangup()
     assert agent.state == gateways.IDLE
+
+
+def test_call_expires_after_cap():
+    agent, _, _ = make_agent(max_call_seconds=600)
+    agent.connect()
+    agent.dial("+98912")
+    start = agent.call_started_at
+    assert agent.call_expired(start + 599) is False
