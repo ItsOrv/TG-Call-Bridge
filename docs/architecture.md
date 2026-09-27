@@ -104,15 +104,16 @@ caller (Telegram)
 
 ### 2. `bridge_agent/` — runs on the device with the SIM
 Two supported targets:
-- **Android (rooted)**: uses Termux + Termux:API for call state and
-  dialing, but call *audio* needs more than that — confirmed via
-  `chenxiaolong/BCR` (an actively maintained open-source call
-  recorder that does exactly this): reading the `VOICE_CALL` audio
-  stream needs the system-only `CAPTURE_AUDIO_OUTPUT` permission,
-  which means installing as a system app (Magisk module) plus an
-  `InCallService` binding for call-state detection. Follow BCR's
-  approach directly rather than reinventing it — it's the clearest
-  working reference for this exact problem.
+- **Android (rooted)**: this is the highest-risk part of the whole
+  project and earlier drafts of this doc oversold it. Correction:
+  `chenxiaolong/BCR` proves the **capture** half only — reading the
+  `VOICE_CALL` stream needs the system-only `CAPTURE_AUDIO_OUTPUT`
+  permission (system app / Magisk module) plus an `InCallService`
+  binding. BCR is a call *recorder*; it never writes audio back into
+  the call. There is **no public Android API that injects PCM into an
+  active carrier call's uplink**, and root does not create one —
+  SELinux and vendor policy still apply. The only documented software
+  route is OEM-specific: AOSP's Crosshatch (Pixel 3) Android 10 audio
 - **Linux + GSM/USB modem**: talks AT commands (ATD, ATA, AT+CHUP)
   over serial (pyserial) to dial/answer, and pulls audio via the
   modem's audio interface (many USB modems expose a PCM/USB-audio
