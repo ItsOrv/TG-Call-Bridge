@@ -149,6 +149,15 @@ Earlier notes in this project floated a pool of volunteer or hidden
 "zombie" devices. That is now explicitly rejected. A device must never
 be placed in a home, office or university without the informed consent
 of the device owner, the SIM subscriber and whoever is responsible for
+the premises. A shared pool also can't assure host consent, SIM
+liability, abuse handling or reliability without rebuilding the exact
+central authority the design was trying to avoid — and it puts the
+person inside Iran at the center of the risk. The unit of deployment
+is **one owner, one bridge, explicitly authorized callers**.
+
+### 5. Trust boundary — say this out loud
+The bridge decodes Telegram media in order to put it on the cellular
+network. **Telegram's end-to-end encryption ends at the bridge.** The
 
 ## Data flow for one call
 
