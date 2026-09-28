@@ -180,6 +180,15 @@ record audio.
 
 Two lossy, jitter-prone domains sit back to back — Telegram media in
 one, the cellular leg in the other. Planning envelope per direction,
+to be replaced by measurements, not quoted as fact:
+
+| Contributor | Lab (ms) | Bad day (ms) |
+|---|---:|---:|
+| Telegram framing/codec | 15 | 65 |
+| Internet path + jitter buffer | 20 | 100 |
+| Bridge decode/resample/echo | 25 | 100 |
+| Android vendor audio route | 20 | 75 |
+| Cellular network + modem | 80 | 250 |
 ## Open questions to resolve before writing code
 - Exact library for the Android call-audio hook (Termux:API limits;
   might need a small custom root helper / Magisk module).
