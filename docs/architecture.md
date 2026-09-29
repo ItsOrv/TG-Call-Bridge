@@ -207,9 +207,16 @@ service path.
 | G2 Telegram endpoint | reproducible in/out Telegram calls with consent | stop bridge work until the client is maintainable |
 | G3 quality | measured one-way delay, jitter, loss, drift, drop rate on the declared tuple | make no usability claims, don't widen support |
 | G4 host safety | dedicated device, no audio retention, kill switch, local-only defaults, carrier-metadata disclosure | no tester distribution |
+| G5 legal | jurisdiction-specific review of the deployment and SIM terms | no operational deployment in Iran |
+
+Order matters: prove G1 on real hardware **before** investing in
+backend, installer, dashboards or any multi-device work. If G1 can't
+be passed, pivot to the SIP/USB-modem architecture (Option B) rather
+than normalizing unsupported Android audio interception.
+
 ## Open questions to resolve before writing code
-- Exact library for the Android call-audio hook (Termux:API limits;
-  might need a small custom root helper / Magisk module).
+- Which single Android device tuple to attempt G1 on (the Crosshatch
+  `incall_music_uplink` route is the lead worth chasing first).
 - Which GSM modem to target first for the Linux path (matters for AT
   command quirks and audio routing).
 - Whether the userbot session lives on the bridge owner's own account
