@@ -12,18 +12,20 @@ Place a phone call over a real SIM card from a Telegram bot.
 Sometimes you need to place a call on a specific SIM — a specific
 country, a specific number — but you aren't near that SIM. call-bridge
 turns a phone (or a Linux box with a GSM modem) into a bridge: you
-modem) into a "bridge": you trigger a call from a Telegram bot, the
-bridge device places it on its SIM, and audio flows between you and
-the bridge over Telegram.
+trigger a call from a Telegram bot, the bridge dials on its SIM, and
+audio flows between you and the bridge.
+
+Typical case: someone abroad wants to reach a relative on an ordinary
+Iranian mobile number who doesn't use Telegram.
 
 Nobody hosts this for you. You run your own bot token and your own
-bridge device. It's just glue between Telegram and a SIM.
+bridge device.
 
 ## How it works
 
-- **bridge** — runs next to the SIM (rooted Android phone, or Linux +
-  USB/serial GSM modem). Talks to the Telegram bot, dials/answers
-  calls on command, streams audio both directions.
+- **bot** — the Telegram-facing control plane. Approvals, call policy,
+  gateway health, kill switch. Runs anywhere.
+- **bridge_agent** — runs next to the SIM. Dials/answers on command,
 - **bot** — the Telegram-facing side. Takes call requests from an
   approved user, forwards them to a paired bridge, relays audio.
 - **pairing/whitelist** — a bridge only accepts commands from users
