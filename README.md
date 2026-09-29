@@ -35,6 +35,14 @@ bridge device.
 
 A bridge only accepts calls from users its owner explicitly approved.
 There is no open "anyone can call" mode, on purpose: an unapproved bot
+is an open relay for spam calls, and that gets the SIM blocked or the
+owner in trouble. Enforced defaults:
+
+- explicit per-bridge caller allowlist
+- one call at a time per bridge
+- 6 calls/hour per caller
+- 10 minute maximum call length
+- emergency numbers blocked
 
 ## Important: don't use the same SIM for internet and the bridge
 
