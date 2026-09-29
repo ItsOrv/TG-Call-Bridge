@@ -26,12 +26,15 @@ bridge device.
 - **bot** — the Telegram-facing control plane. Approvals, call policy,
   gateway health, kill switch. Runs anywhere.
 - **bridge_agent** — runs next to the SIM. Dials/answers on command,
-- **bot** — the Telegram-facing side. Takes call requests from an
-  approved user, forwards them to a paired bridge, relays audio.
-- **pairing/whitelist** — a bridge only accepts commands from users
-  explicitly approved for it. There is no open "anyone can call"
-  mode by design — an unapproved bot is an open relay for spam calls
-  and abuse, and that gets your SIM banned or worse.
+  keeps the SIM in a known state, reports health.
+- **core** — transport-neutral call rules, so Telegram is one adapter
+  rather than something welded through the whole codebase.
+- **pairing** — per-bridge pairing secrets.
+
+## Access control
+
+A bridge only accepts calls from users its owner explicitly approved.
+There is no open "anyone can call" mode, on purpose: an unapproved bot
 
 ## Important: don't use the same SIM for internet and the bridge
 
