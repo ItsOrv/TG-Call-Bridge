@@ -75,6 +75,14 @@ that the person hosting it — not the repository — carries the risk.
 Get local legal advice before doing anything beyond a personal test.
 
 **Never place a device somewhere without consent.** The device owner,
+the SIM subscriber and whoever is responsible for the premises must
+all knowingly agree. No hidden devices.
+
+## Does this work yet?
+
+| Piece | State |
+|---|---|
+| Caller approval / whitelist | working, tested |
 
 ## License
 
