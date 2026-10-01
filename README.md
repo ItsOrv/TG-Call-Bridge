@@ -83,6 +83,15 @@ all knowingly agree. No hidden devices.
 | Piece | State |
 |---|---|
 | Caller approval / whitelist | working, tested |
+| Call policy (rate, duration, concurrency, emergency block) | working, tested |
+| Gateway health, quarantine, kill switch | working, tested |
+| Call records | working, tested |
+| Agent reconnect + hangup on link loss | working, tested |
+| GSM modem AT commands | written, **never tested against real hardware** |
+| Telegram audio leg | **not built** |
+| Android bridge | **not built** |
+
+The hard, unsolved problem is injecting audio into an active cellular
 
 ## License
 
