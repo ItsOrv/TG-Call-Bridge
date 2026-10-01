@@ -92,6 +92,15 @@ all knowingly agree. No hidden devices.
 | Android bridge | **not built** |
 
 The hard, unsolved problem is injecting audio into an active cellular
+call's uplink. There is no public Android API for it and root does not
+create one; the only documented route is OEM-specific. Support will be
+per exact device model + build, never a blanket "works on rooted
+Android". See `docs/architecture.md`.
+
+## Running the tests
+
+```
+python3 -m venv .venv && .venv/bin/pip install pytest
 
 ## License
 
