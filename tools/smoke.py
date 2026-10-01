@@ -7,3 +7,12 @@ sys.path.insert(0, ".")
 from bot import db, gateways, policy
 from bridge_agent.agent import BridgeAgent
 from bridge_agent.modem import Modem
+from core.controller import CallController, CallDenied, CallRequest
+from pairing import pairing
+
+OWNER = 1
+CALLER = 42
+BRIDGE = "demo"
+
+
+class LoopbackPort:
