@@ -43,3 +43,11 @@ def step(results, name, fn):
     return results
 
 
+def main():
+    conn = db.connect(":memory:")
+    port = LoopbackPort()
+    modem = Modem(port, timeout=1.0)
+    agent = BridgeAgent(BRIDGE, modem, LocalControl(conn))
+    controller = CallController(conn)
+    results = []
+
