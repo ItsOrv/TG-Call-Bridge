@@ -25,3 +25,12 @@ class LoopbackPort:
     def readline(self):
         return b"OK\r\n"
 
+
+class LocalControl:
+    def __init__(self, conn):
+        self.conn = conn
+
+    def heartbeat(self, bridge_id, state):
+        db.record_heartbeat(self.conn, bridge_id, state)
+
+
