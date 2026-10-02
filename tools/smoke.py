@@ -16,3 +16,12 @@ BRIDGE = "demo"
 
 
 class LoopbackPort:
+    def __init__(self):
+        self.written = []
+
+    def write(self, data):
+        self.written.append(data)
+
+    def readline(self):
+        return b"OK\r\n"
+
