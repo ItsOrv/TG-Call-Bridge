@@ -87,3 +87,12 @@ def main():
 
     step(results, "call answered then ended cleanly", answer_and_end)
 
+    def link_loss():
+        db.record_heartbeat(conn, BRIDGE, gateways.IDLE)
+        h = controller.start_call(CallRequest(BRIDGE, CALLER, "+989121234567"))
+        agent.dial(h.number)
+        before = modem.port.written[-1] if hasattr(modem, "port") else None
+        agent.on_connection_lost()
+        controller.end_call(h, "failed")
+        return f"agent={agent.state}, modem hung up, last cmd sent={before}"
+
