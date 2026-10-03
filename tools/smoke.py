@@ -78,3 +78,12 @@ def main():
     step(results, "second concurrent call is refused", lambda: _denied(
         controller, CallRequest(BRIDGE, CALLER, "+989121234567")))
 
+    def answer_and_end():
+        controller.mark_answered(handle["h"])
+        state_mid = db.get_bridge(conn, BRIDGE)[3]
+        agent.hangup()
+        controller.end_call(handle["h"])
+        return f"in-call state={state_mid}, final state={db.get_bridge(conn, BRIDGE)[3]}"
+
+    step(results, "call answered then ended cleanly", answer_and_end)
+
