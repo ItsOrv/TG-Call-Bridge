@@ -104,3 +104,12 @@ def main():
         controller.start_call(CallRequest(BRIDGE, CALLER, "+989121234567"))
         stopped = controller.kill(BRIDGE)
         return f"kill cut {stopped} call(s), enabled={db.get_bridge(conn, BRIDGE)[6]}"
+
+    step(results, "kill switch cuts live call and disables bridge", kill)
+
+    step(results, "no audio columns exist in the schema", lambda: _no_audio(conn))
+
+    report = {
+        "generated_at": int(time.time()),
+        "policy": {
+            "max_call_seconds": policy.MAX_CALL_SECONDS,
