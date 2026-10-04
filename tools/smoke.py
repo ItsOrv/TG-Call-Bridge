@@ -96,3 +96,11 @@ def main():
         controller.end_call(h, "failed")
         return f"agent={agent.state}, modem hung up, last cmd sent={before}"
 
+    step(results, "link loss hangs up and goes offline", link_loss)
+
+    def kill():
+        db.unquarantine(conn, BRIDGE)
+        db.record_heartbeat(conn, BRIDGE, gateways.IDLE)
+        controller.start_call(CallRequest(BRIDGE, CALLER, "+989121234567"))
+        stopped = controller.kill(BRIDGE)
+        return f"kill cut {stopped} call(s), enabled={db.get_bridge(conn, BRIDGE)[6]}"
