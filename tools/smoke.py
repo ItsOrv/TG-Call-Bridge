@@ -122,3 +122,12 @@ def main():
     }
     print(json.dumps(report, indent=2))
     for r in results:
+        print(f"{'ok  ' if r['ok'] else 'FAIL'} {r['step']}: {r['detail']}", file=sys.stderr)
+    return 0 if report["passed"] == report["total"] else 1
+
+
+def _fail():
+    raise AssertionError("pairing secret did not verify")
+
+
+def _denied(controller, request):
