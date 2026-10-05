@@ -12,14 +12,16 @@ and real — no giant drops.
 - Call policy: number normalization, emergency blocklist, 6 calls/hour,
   10 min cap, one call at a time.
 - Gateway health state machine with heartbeat timeout and quarantine
-- Unit tests for the whitelist logic (this is the part that matters
-  most for safety — get it right first).
+  after 3 consecutive failures.
+- Transport-neutral `CallController` so Telegram is one adapter.
+- SQLite: bridges + state, whitelist, per-stage call records.
+- `tools/smoke.py` runs the whole flow end to end and prints a report.
 
-## Phase 2 — bridge-agent, Linux + GSM modem path
-- Pick one cheap/common USB GSM modem to target first.
-- AT-command dial/answer/hangup over serial.
-- Wire it to the control plane: bridge registers itself, receives
-  dial instructions, reports call state back.
+## Phase 2 — bridge-agent, Linux + GSM modem path — **partly done**
+- AT-command dial/answer/hangup over serial: written and unit-tested
+  against a fake port. **Never run against a real modem yet.**
+- Agent state machine: reconnect backoff, call duration cap, hangup on
+  link loss so the SIM is never left in an uncontrolled call.
 - No Telegram audio yet — just prove the modem leg works
   (dial out, detect answer, detect hangup) end to end.
 
