@@ -22,8 +22,9 @@ and real — no giant drops.
   against a fake port. **Never run against a real modem yet.**
 - Agent state machine: reconnect backoff, call duration cap, hangup on
   link loss so the SIM is never left in an uncontrolled call.
-- No Telegram audio yet — just prove the modem leg works
-  (dial out, detect answer, detect hangup) end to end.
+- Still open: pick one cheap/common USB GSM modem, buy it, and prove
+  the modem leg on real hardware (dial out, detect answer, detect
+  hangup, detect NO CARRIER / busy).
 
 ## Phase 3 — audio spike, then the real bridge (the hard part)
 - Spike first: trivial "loop mic into a voice chat" test with both
@@ -40,11 +41,11 @@ and real — no giant drops.
 - Get one full call working manually: caller in the voice chat hears
   the far end ring and pick up, both sides hear each other.
 
-## Phase 4 — Android bridge-agent
-- Same control/audio contract as the Linux agent, implemented for a
-  rooted Android phone. Follow `chenxiaolong/BCR`'s approach (Magisk
-  module, `CAPTURE_AUDIO_OUTPUT` system permission, `InCallService`
-  for call state) rather than reinventing the audio-access method.
+## Phase 4 — Android bridge-agent (gated on G1)
+- Capture half has a reference: BCR (Magisk system app,
+  `CAPTURE_AUDIO_OUTPUT`, `InCallService`). The **injection half has
+  none** — no public API writes PCM into a live carrier uplink.
+- So Phase 4 starts as an experiment on **one device tuple**, chasing
 - This is a second implementation of the same interface, not a
   rewrite of Phase 2/3.
 
