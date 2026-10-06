@@ -73,6 +73,15 @@ Telegram/Matrix-to-SIP client if, after honest attempts:
 - two-way audio can't be made reliable on at least two device/OS
   combinations, or only works via undocumented per-device hacks
 - the only stable path can't touch carrier audio at all
+- fully loaded cost per connected minute isn't clearly below the
+  ~15–17¢/min that Rebtel/KeepCalling/BOSS Revolution already charge
+  for calls to Iran — a physical SIM adds cost and risk, so matching
+  their price is not a product
+- no defensible legal position can be found for the in-country device
+- callers can't be authenticated, rate-limited and investigated
+  without retaining more than we should
+- device-specific regressions eat most of the engineering time
+
 
 ## Not doing (for now)
 - No hosted service — everyone runs their own bot + bridge.
