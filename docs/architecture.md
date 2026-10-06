@@ -85,6 +85,16 @@ caller (Telegram)
   measure round-trip latency while we're at it. This is the one part
   of the plan with no existing reference to copy, so it gets a spike,
   not a straight build.
+- Codec, checked against the actual `pytgcalls` 2.1.0 package: the
+  Python layer never touches a codec directly, it only exchanges raw
+  PCM through `tgcalls.RawAudioDeviceDescriptor` (`group_call_raw.py`).
+  Encoding happens below that, in `tgcalls`'s native WebRTC fork, which
+  means Opus — WebRTC has no other mandatory audio codec. The one
+  knob exposed to us is `outgoing_audio_bitrate_kbit`, defaulting to
+  128; voice-only Opus is usable down to 16–32 kbit/s, so that default
+  is tuned for music-quality voice chat, not a phone call, and should
+  be lowered in the spike to cut bandwidth/latency rather than left at
+  the default.
 
 ### 1. `bot/` — control plane
 - Python, `python-telegram-bot` or `aiogram`.
