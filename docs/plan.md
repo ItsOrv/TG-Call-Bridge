@@ -82,9 +82,16 @@ Telegram/Matrix-to-SIP client if, after honest attempts:
   without retaining more than we should
 - device-specific regressions eat most of the engineering time
 
+If it dies, keep the control plane, `CallController`, policy engine
+and test harness — they're the reusable part.
 
 ## Not doing (for now)
 - No hosted service — everyone runs their own bot + bridge.
-- No payments/billing.
+- No payments/billing. Charging for calls turns this into a telecom
+  service with an operator, an invoice trail and a licensing question;
+  the legal position isn't there yet. Revisit only after G5.
+- No volunteer/"zombie" device pool — owner-operated only.
+- No token, no marketplace, no eSIM automation, no Signal/WhatsApp
+  adapters until a single call works end to end.
 - No support for unrooted Android (no reliable call-audio access
   without root, per the earlier discussion in this topic).
