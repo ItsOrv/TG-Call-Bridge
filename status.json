@@ -9,3 +9,13 @@
     {
       "item": "open-source docs for call-bridge",
       "status": "done",
+      "proof": "README.md, docs/architecture.md, docs/operator.md, docs/plan.md already cover setup, access control, SIM/internet trap, legal risk, status table; 30 real commits in git log"
+    },
+    {
+      "item": "test bot and WebRTC/audio fully",
+      "status": "partly done / blocked",
+      "proof_done": "bot + bridge_agent + core + pairing: 63/63 pytest pass, tools/smoke.py 12/12 end-to-end checks pass (approval, dial, concurrency refusal, hangup, link loss, kill switch, unpair, no audio stored)",
+      "blocked_reason": "no WebRTC/audio code exists in the repo at all (grep confirms zero pytgcalls/tgcaller/webrtc code outside docs) — nothing to test. Phase 3 spike needs a real bot token and a real Telegram userbot session, flagged blocked on 2026-08-17 and still not provided. Cannot be marked done without pouria supplying those credentials."
+    }
+  ]
+}
