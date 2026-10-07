@@ -25,3 +25,12 @@ call SIM for calls only.
 2. `pip install -r bot/requirements.txt`
 3. `CALL_BRIDGE_BOT_TOKEN=... python -m bot.bot`
 4. Message the bot `/register <bridge_id>`. Save the pairing secret it
+   gives you — it is shown once.
+5. On the bridge device: `pip install -r bridge_agent/requirements.txt`,
+   then point the agent at your serial device and enter the secret.
+6. Nobody can call yet. Approve people one at a time:
+   `/approve <bridge_id> <their_telegram_user_id>`
+
+## Day to day
+
+- `/bridges` — state and how long since the last heartbeat.
