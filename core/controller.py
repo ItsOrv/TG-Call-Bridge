@@ -1,9 +1,14 @@
 from dataclasses import dataclass
 
 from bot import db, gateways, policy
+from pairing import pairing
 
 
 class CallDenied(Exception):
+    pass
+
+
+class AuthDenied(Exception):
     pass
 
 
@@ -30,6 +35,8 @@ class CallController:
 
     def __init__(self, conn):
         self.conn = conn
+
+    def authenticate(self, bridge_id: str, secret: str):
 
     def authorize(self, request: CallRequest) -> str:
         bridge = db.get_bridge(self.conn, request.bridge_id)
