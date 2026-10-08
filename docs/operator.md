@@ -61,3 +61,11 @@ One call at a time, 6 calls/hour per caller, 10 minutes per call,
 emergency numbers blocked, no audio recorded. These protect the SIM
 owner more than the caller. If you loosen them, you're the one whose
 SIM gets blocked and whose name is on the account.
+
+## If you're asked to hand over the device
+
+That's a real scenario for a device inside Iran, and it's why the
+project stores no audio and keeps records minimal. What exists on the
+device: which Telegram user IDs are approved, which numbers were
+dialed, and when. Assume the carrier independently has the call
+metadata regardless of what you keep.
