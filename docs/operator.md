@@ -43,3 +43,12 @@ call SIM for calls only.
 
 ## States you'll see
 
+| State | Meaning |
+|---|---|
+| `offline` | no heartbeat for 90s — device down, or lost its network |
+| `idle` | ready |
+| `dialing` | dialing out |
+| `in_call` | call up |
+| `failed` | last call failed; recovers to idle |
+| `quarantined` | 3 failures in a row, or you killed it — needs `/resume` |
+
