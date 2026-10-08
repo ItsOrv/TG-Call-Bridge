@@ -52,3 +52,12 @@ call SIM for calls only.
 | `failed` | last call failed; recovers to idle |
 | `quarantined` | 3 failures in a row, or you killed it — needs `/resume` |
 
+A heartbeat does **not** clear a quarantine. That's deliberate: a
+flapping bridge shouldn't quietly put itself back in rotation.
+
+## Limits, and why they're not configurable yet
+
+One call at a time, 6 calls/hour per caller, 10 minutes per call,
+emergency numbers blocked, no audio recorded. These protect the SIM
+owner more than the caller. If you loosen them, you're the one whose
+SIM gets blocked and whose name is on the account.
