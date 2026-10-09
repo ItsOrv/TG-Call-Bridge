@@ -125,6 +125,15 @@ async def cmd_rotate(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         await update.message.reply_text("usage: /rotate <bridge_id>")
         return
     bridge_id = context.args[0]
+    conn = context.bot_data["db"]
+    if not _owns(conn, bridge_id, update.effective_user.id):
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    secret = pairing.generate_secret()
+    db.rotate_secret(conn, bridge_id, pairing.hash_secret(secret))
+    await update.message.reply_text(
+        f"new pairing secret for '{bridge_id}' — the old one no longer works, "
+        f"enter this on the device:\n<code>{secret}</code>",
 
 
 async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
