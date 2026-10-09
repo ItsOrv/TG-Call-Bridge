@@ -143,6 +143,15 @@ async def cmd_unpair(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         await update.message.reply_text("usage: /unpair <bridge_id>")
         return
     bridge_id = context.args[0]
+    conn = context.bot_data["db"]
+    if not _owns(conn, bridge_id, update.effective_user.id):
+        await update.message.reply_text("no such bridge, or you don't own it")
+        return
+    stopped = context.bot_data["controller"].kill(bridge_id)
+    db.unpair_bridge(conn, bridge_id)
+    await update.message.reply_text(
+        f"'{bridge_id}' unpaired, {stopped} call(s) cut. That device can't reconnect. "
+        f"/rotate {bridge_id} issues a new secret if you get it back."
 
 
 async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
