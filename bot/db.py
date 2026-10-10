@@ -89,6 +89,12 @@ def unquarantine(conn, bridge_id: str) -> None:
     conn.commit()
 
 
+        "WHERE bridge_id = ?",
+        (bridge_id,),
+    )
+    conn.commit()
+
+
 def set_state(conn, bridge_id: str, state: str) -> None:
     conn.execute("UPDATE bridges SET state = ? WHERE bridge_id = ?", (state, bridge_id))
     conn.commit()

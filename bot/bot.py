@@ -152,6 +152,7 @@ async def cmd_unpair(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
     await update.message.reply_text(
         f"'{bridge_id}' unpaired, {stopped} call(s) cut. That device can't reconnect. "
         f"/rotate {bridge_id} issues a new secret if you get it back."
+    )
 
 
 async def cmd_kill(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -273,6 +274,8 @@ def build_app(token: str) -> Application:
     app.add_handler(CommandHandler("bridges", cmd_bridges))
     app.add_handler(CommandHandler("approve", cmd_approve))
     app.add_handler(CommandHandler("revoke", cmd_revoke))
+    app.add_handler(CommandHandler("rotate", cmd_rotate))
+    app.add_handler(CommandHandler("unpair", cmd_unpair))
     app.add_handler(CommandHandler("kill", cmd_kill))
     app.add_handler(CommandHandler("resume", cmd_resume))
     app.add_handler(CommandHandler("call", cmd_call))
