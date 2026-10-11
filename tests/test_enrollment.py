@@ -40,3 +40,12 @@ def test_rotation_invalidates_the_old_secret():
 
 def test_unpaired_device_can_never_reconnect():
     conn, controller = setup()
+    db.unpair_bridge(conn, "b1")
+    with pytest.raises(AuthDenied):
+        controller.authenticate("b1", "s3cret")
+    assert db.get_bridge(conn, "b1")[6] == 0
+
+
+def test_resume_does_not_restore_an_unpaired_credential():
+    conn, controller = setup()
+    db.unpair_bridge(conn, "b1")
