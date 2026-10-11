@@ -22,3 +22,12 @@ def test_wrong_secret_cannot_move_a_bridge():
     with pytest.raises(AuthDenied):
         controller.heartbeat("b1", "guess", gateways.IDLE)
     assert db.get_bridge(conn, "b1")[3] == gateways.OFFLINE
+
+
+def test_unknown_bridge_is_rejected():
+    _, controller = setup()
+    with pytest.raises(AuthDenied):
+        controller.heartbeat("nope", "s3cret", gateways.IDLE)
+
+
+def test_rotation_invalidates_the_old_secret():
