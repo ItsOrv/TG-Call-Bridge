@@ -13,9 +13,10 @@
     },
     {
       "item": "test bot and WebRTC/audio fully",
-      "status": "partly done / blocked",
-      "proof_done": "bot + bridge_agent + core + pairing: 63/63 pytest pass, tools/smoke.py 12/12 end-to-end checks pass (approval, dial, concurrency refusal, hangup, link loss, kill switch, unpair, no audio stored)",
-      "blocked_reason": "no WebRTC/audio code exists in the repo at all (grep confirms zero pytgcalls/tgcaller/webrtc code outside docs) — nothing to test. Phase 3 spike needs a real bot token and a real Telegram userbot session, flagged blocked on 2026-08-17 and still not provided. Cannot be marked done without pouria supplying those credentials."
+      "status": "blocked",
+      "proof_done": "re-verified 2026-10-06: 63/63 pytest pass, tools/smoke.py 12/12 end-to-end checks pass (approval, dial, concurrency refusal, hangup, link loss, kill switch, unpair, no audio stored). No call-bridge process running on this server, no bot token or userbot session anywhere on disk (checked env, systemd, docker, /srv — nothing).",
+      "blocked_reason": "WebRTC/audio code does not exist in the repo yet (grep confirms zero pytgcalls/tgcaller/webrtc code outside docs) — the phase 3 spike itself hasn't been written, so there is nothing live to test beyond the control plane above.",
+      "blocked_on": "pouria: real bot token + a Telegram account for the userbot session (own account or throwaway — recommend throwaway per docs/architecture.md). Asked in this topic on 2026-08-17 and again today, still open."
     }
   ]
 }
