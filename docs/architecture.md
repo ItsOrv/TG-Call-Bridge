@@ -85,16 +85,20 @@ caller (Telegram)
   measure round-trip latency while we're at it. This is the one part
   of the plan with no existing reference to copy, so it gets a spike,
   not a straight build.
-- Codec, checked against the actual `pytgcalls` 2.1.0 package: the
-  Python layer never touches a codec directly, it only exchanges raw
-  PCM through `tgcalls.RawAudioDeviceDescriptor` (`group_call_raw.py`).
-  Encoding happens below that, in `tgcalls`'s native WebRTC fork, which
-  means Opus — WebRTC has no other mandatory audio codec. The one
-  knob exposed to us is `outgoing_audio_bitrate_kbit`, defaulting to
-  128; voice-only Opus is usable down to 16–32 kbit/s, so that default
-  is tuned for music-quality voice chat, not a phone call, and should
-  be lowered in the spike to cut bandwidth/latency rather than left at
-  the default.
+- Library: `py-tgcalls` 3.x on top of `ntgcalls` (the maintained one).
+  The PyPI name `pytgcalls` is MarshalX's old binding, last released
+  2021 — don't use it.
+- Codec: Opus, inside `ntgcalls`' WebRTC stack. Python never sees it.
+  We hand it raw PCM with `send_frame(..., Device.MICROPHONE, pcm)` on
+  a `MediaStream(ExternalMedia.AUDIO)` and get raw PCM back from
+  `stream_frame` updates after `record(RecordStream(audio=True))`.
+  Format is s16le mono at the rate set in `AudioParameters` — we use
+  48 kHz, 10 ms frames (960 bytes). There is no bitrate knob in 3.0;
+  `AudioParameters.bitrate` is actually the sample rate.
+- Private calls work, not just group voice chats: `play(user_id)`
+  rings the user's Telegram app and waits until they pick up. So the
+  caller gets an ordinary Telegram call from the bridge account, no
+  group or invite link needed.
 
 ### 1. `bot/` — control plane
 - Python, `python-telegram-bot` or `aiogram`.
