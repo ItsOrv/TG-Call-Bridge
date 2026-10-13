@@ -1,1 +1,11 @@
 {
+  "updated": "2026-10-06",
+  "items": [
+    {
+      "item": "audio codec research for phase 3",
+      "status": "done",
+      "proof": "docs/architecture.md section '0. Audio library choice' — confirmed against pytgcalls 2.1.0 source that the native tgcalls layer (WebRTC fork) encodes Opus; python side only sees raw PCM via RawAudioDeviceDescriptor; outgoing_audio_bitrate_kbit default 128 is too high for voice, flagged to lower in the spike"
+    },
+    {
+      "item": "open-source docs for call-bridge",
+      "status": "done",
