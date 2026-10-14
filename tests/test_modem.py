@@ -52,3 +52,13 @@ def test_ping_false_on_error():
 
 def test_call_state_none_without_calls():
     modem = Modem(FakePort([b"OK\r\n"]))
+    assert modem.call_state() is None
+
+
+def test_call_state_alerting_then_active():
+    port = FakePort([
+        b'+CLCC: 1,0,3,0,0,"+989121234567",145\r\n', b"OK\r\n",
+        b'+CLCC: 1,0,0,0,0,"+989121234567",145\r\n', b"OK\r\n",
+    ])
+    modem = Modem(port)
+    assert modem.call_state() == "alerting"
