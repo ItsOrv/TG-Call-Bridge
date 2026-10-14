@@ -62,3 +62,13 @@ def test_call_state_alerting_then_active():
     ])
     modem = Modem(port)
     assert modem.call_state() == "alerting"
+    assert modem.call_state() == "active"
+    assert port.written[0] == b"AT+CLCC\r"
+
+
+def test_call_state_ignores_data_calls():
+    port = FakePort([b'+CLCC: 1,0,0,1,0,"",129\r\n', b"OK\r\n"])
+    assert Modem(port).call_state() is None
+
+
+def test_stale_input_is_flushed_before_a_command():
