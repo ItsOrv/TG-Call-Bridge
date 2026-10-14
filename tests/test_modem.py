@@ -48,3 +48,7 @@ def test_ping_false_on_error():
     port = FakePort([b"ERROR\r\n"])
     modem = Modem(port)
     assert modem.ping() is False
+
+
+def test_call_state_none_without_calls():
+    modem = Modem(FakePort([b"OK\r\n"]))
