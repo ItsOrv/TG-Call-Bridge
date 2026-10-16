@@ -2,6 +2,7 @@ import logging
 import os
 import time
 
+from aiohttp import web
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import (
     Application,
@@ -10,7 +11,7 @@ from telegram.ext import (
     ContextTypes,
 )
 
-from bot import db, gateways, policy
+from bot import api, db, gateways, policy
 from core.controller import CallController, CallDenied, CallRequest
 from pairing import pairing
 
@@ -18,6 +19,13 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("call-bridge")
 
 DB_PATH = os.environ.get("CALL_BRIDGE_DB", "call-bridge.db")
+API_HOST = os.environ.get("CALL_BRIDGE_API_HOST", "0.0.0.0")
+API_PORT = int(os.environ.get("CALL_BRIDGE_API_PORT", "8080"))
+
+EVENT_TEXT = {
+    ("answered", "completed"): "call #{id} to {number} — answered, you're connected",
+    ("ended", "completed"): "call #{id} to {number} — ended",
+    ("ended", "no_answer"): "call #{id} to {number} — no answer",
 
 PRIVACY_NOTICE = (
     "Before you call: audio leaves Telegram's encryption at the bridge device and "
