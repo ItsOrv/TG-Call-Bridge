@@ -20,7 +20,6 @@ from bridge_agent.audio import TELEGRAM_RATE
 log = logging.getLogger("bridge-agent.voice")
 
 AUDIO_DEVICES = (Device.MICROPHONE, Device.SPEAKER)
-    pass
 
 
 class TelegramVoice:
