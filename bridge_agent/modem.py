@@ -13,6 +13,9 @@ CALL_STATES = {
     "3": "alerting",
     "4": "incoming",
     "5": "waiting",
+}
+
+_CLCC = re.compile(r"\+CLCC:\s*\d+,\s*(\d),\s*(\d),\s*(\d)")
 
 
 class Modem:
@@ -27,6 +30,8 @@ class Modem:
         self.timeout = timeout
 
     def _send(self, command: str) -> str:
+        if hasattr(self.port, "reset_input_buffer"):
+            self.port.reset_input_buffer()
         self.port.write((command + "\r").encode("ascii"))
         return self._read_response()
 
@@ -54,6 +59,11 @@ class Modem:
     def hangup(self) -> None:
         self._send("AT+CHUP")
 
+    def command(self, command: str) -> str:
+        return self._send(command)
+
+    def call_state(self) -> str | None:
+        for line in self._send("AT+CLCC").splitlines():
     def ping(self) -> bool:
         try:
             self._send("AT")
