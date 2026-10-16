@@ -57,3 +57,12 @@ def test_ring_plays_external_mono_48k_and_records():
     assert play[2].camera is None
     assert record[0] == "record" and record[2].microphone.parameters.channels == 1
     assert voice.peer == 42
+
+
+def test_declined_call_raises_not_answered():
+    voice = TelegramVoice(object(), SpyCalls(play_error=CallDeclined(42)))
+    with pytest.raises(NotAnswered):
+        asyncio.run(voice.ring(42))
+    assert voice.peer is None
+
+
