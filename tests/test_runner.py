@@ -56,3 +56,11 @@ class FakeVoice:
         self.rang = []
         self.hung = 0
         self.on_audio = None
+        self.on_hangup = None
+        self.peer = None
+
+    async def ring(self, user_id, timeout):
+        self.rang.append(user_id)
+        if not self.answer:
+            raise NotAnswered("CallDeclined")
+        self.peer = user_id
