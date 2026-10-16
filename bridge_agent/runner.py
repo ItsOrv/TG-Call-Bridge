@@ -120,3 +120,12 @@ class Runner:
                 bridge.link.close()
             if dialed:
                 for cmd in self.audio_off:
+                    await asyncio.to_thread(self._at, cmd)
+                await asyncio.to_thread(self.agent.hangup)
+            await self.voice.hangup()
+            self.voice.on_audio = None
+            self.call = None
+            await self._report(call["call_id"], "ended", result)
+
+    async def _monitor(self, call: dict):
+        loop = asyncio.get_running_loop()
