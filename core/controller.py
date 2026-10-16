@@ -100,6 +100,15 @@ class CallController:
         db.log_call_dialing(self.conn, call_id)
         self.outbox[request.bridge_id].append(
             {"type": "dial", "call_id": call_id, "number": number, "caller_id": request.caller_id}
+        )
+        return CallHandle(call_id, request.bridge_id, number, request.caller_id)
+
+    def take_commands(self, bridge_id: str, secret: str) -> list:
+        self.authenticate(bridge_id, secret)
+        commands = self.outbox.pop(bridge_id, [])
+        return [c for c in commands if c["type"] != "dial" or self.open_call(bridge_id, c["call_id"])]
+
+    def open_call(self, bridge_id: str, call_id: int):
 
     def mark_answered(self, handle: CallHandle) -> None:
         db.set_state(self.conn, handle.bridge_id, gateways.IN_CALL)
