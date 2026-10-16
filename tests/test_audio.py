@@ -86,3 +86,14 @@ def test_run_survives_a_quiet_link_until_stopped():
     import threading
 
     link = FakeLink([b""] * 5 + [tone(440, 8000, 20)])
+    sent = []
+    bridge = AudioBridge(link, sent.append)
+    t = threading.Thread(target=bridge.run, kwargs={"idle_wait": 0.001})
+    t.start()
+    for _ in range(200):
+        if sent:
+            break
+        threading.Event().wait(0.005)
+    bridge.stop()
+    t.join(2)
+    assert len(sent) == 2 and not t.is_alive()
