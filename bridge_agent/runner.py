@@ -45,3 +45,11 @@ class Runner:
             except Unauthorized:
                 log.error("credential rejected, this bridge was unpaired or rotated — stopping")
                 await self._cut("failed")
+                self.stopped.set()
+                break
+            except Exception as exc:
+                failures += 1
+                log.warning("poll failed (%d): %s", failures, exc)
+                if failures >= self.max_poll_failures:
+                    await self._cut("failed")
+                    self.agent.on_connection_lost()
