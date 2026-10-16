@@ -64,3 +64,12 @@ class FakeVoice:
         if not self.answer:
             raise NotAnswered("CallDeclined")
         self.peer = user_id
+
+    async def send(self, frame):
+        self.sent.append(len(frame))
+
+    async def hangup(self):
+        self.hung += 1
+        self.peer = None
+
+
