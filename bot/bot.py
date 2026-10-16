@@ -268,15 +268,15 @@ async def cmd_hangup(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         return
 
     if not context.bot_data["controller"].hangup(bridge_id):
-    if not open_calls:
         await update.message.reply_text("no call in progress")
         return
-    for call_id, _, _ in open_calls:
-        db.log_call_end(conn, call_id, "hungup")
-    db.set_state(conn, bridge_id, gateways.IDLE)
     await update.message.reply_text("call ended")
 
 
+def notifier(app: Application):
+    async def notify(handle, event, result):
+        template = EVENT_TEXT.get((event, result), "call #{id} — " + f"{event} ({result})")
+        try:
 def build_app(token: str) -> Application:
     app = Application.builder().token(token).build()
     conn = db.connect(DB_PATH)
