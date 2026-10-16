@@ -51,3 +51,12 @@ class JitterBuffer:
 
     def __len__(self) -> int:
         return len(self.buf)
+
+
+class AudioBridge:
+    def __init__(self, link, send_up, modem_rate: int = 8000, chunk_ms: int = 20,
+                 max_buffer_ms: int = 200):
+        self.link = link
+        self.send_up = send_up
+        self.modem_rate = modem_rate
+        self.chunk = frame_bytes(modem_rate, chunk_ms)
