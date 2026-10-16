@@ -157,3 +157,11 @@ def test_hangup_from_bot_ends_a_live_call():
     assert modem.hangups == 1
 
 
+def test_caller_hanging_up_on_telegram_ends_the_sim_call():
+    voice = FakeVoice()
+    runner, _, modem, control, _, _ = make(["active"], [[DIAL]], voice=voice)
+
+    async def go():
+        task = asyncio.create_task(drive(runner, lambda: any(e[1] == "ended" for e in control.events)))
+        while not control.events:
+            await asyncio.sleep(0.01)
