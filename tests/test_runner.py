@@ -123,3 +123,11 @@ async def drive(runner, until, limit=3.0):
 def test_full_call_rings_caller_dials_bridges_audio_and_reports():
     states = ["dialing", "alerting"] + ["active"] * 30 + [None]
     runner, agent, modem, control, voice, link = make(states, [[DIAL]])
+    asyncio.run(drive(runner, lambda: any(e[1] == "ended" for e in control.events)))
+    assert voice.rang == [42]
+    assert modem.commands[0] == "ATD+989121234567;"
+    assert "AT+CPCMREG=1" in modem.commands and modem.commands[-1] == "AT+CPCMREG=0"
+    assert control.events == [(7, "answered", "completed"), (7, "ended", "completed")]
+    assert voice.sent and all(n == 960 for n in voice.sent)
+    assert link.written > 0 and link.closed
+    assert modem.hangups == 1 and voice.hung == 1
