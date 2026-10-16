@@ -62,3 +62,11 @@ class Runner:
             if time.monotonic() - last_beat >= self.heartbeat_interval:
                 last_beat = time.monotonic()
                 try:
+                    await asyncio.to_thread(
+                        self.control.heartbeat, self.agent.bridge_id, self.agent.secret, self.agent.state
+                    )
+                except Exception as exc:
+                    log.warning("heartbeat failed: %s", exc)
+            await asyncio.sleep(self.poll_interval)
+
+    async def _connect(self) -> None:
