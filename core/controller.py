@@ -127,6 +127,15 @@ class CallController:
             self.end_call(handle, result)
         return handle
 
+    def hangup(self, bridge_id: str) -> int:
+        calls = db.open_calls(self.conn, bridge_id)
+        for call_id, _, _ in calls:
+            db.log_call_end(self.conn, call_id, "hungup")
+        if calls:
+            self._send_hangup(bridge_id)
+            db.set_state(self.conn, bridge_id, gateways.IDLE)
+        return len(calls)
+
     def mark_answered(self, handle: CallHandle) -> None:
         db.set_state(self.conn, handle.bridge_id, gateways.IN_CALL)
         db.log_call_answered(self.conn, handle.call_id)
