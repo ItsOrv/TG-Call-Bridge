@@ -36,3 +36,12 @@ class Runner:
 
     async def run(self) -> None:
         await self._connect()
+        failures = 0
+        last_beat = time.monotonic()
+        while not self.stopped.is_set():
+            try:
+                commands = await asyncio.to_thread(self.control.poll)
+                failures = 0
+            except Unauthorized:
+                log.error("credential rejected, this bridge was unpaired or rotated — stopping")
+                await self._cut("failed")
