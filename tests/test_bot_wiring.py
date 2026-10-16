@@ -21,3 +21,12 @@ class FakeApp:
 
 
 def test_caller_is_told_about_each_event():
+    app = FakeApp()
+    notify = botmod.notifier(app)
+    handle = CallHandle(7, "b1", "+989121234567", 42)
+    asyncio.run(notify(handle, "answered", "completed"))
+    asyncio.run(notify(handle, "ended", "declined"))
+    assert app.bot.sent[0] == (42, "call #7 to +989121234567 — answered, you're connected")
+    assert "didn't pick up" in app.bot.sent[1][1]
+
+
