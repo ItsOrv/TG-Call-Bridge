@@ -41,3 +41,12 @@ def build(controller, notify=None) -> web.Application:
 
     async def commands(request):
         bridge_id, secret = _creds(request)
+        return web.json_response({"commands": controller.take_commands(bridge_id, secret)})
+
+    async def event(request):
+        bridge_id, secret = _creds(request)
+        body = await request.json()
+        result = body.get("result", "completed")
+        if result not in RESULTS:
+            raise ValueError(f"unknown result {result!r}")
+        handle = controller.report(bridge_id, secret, int(body["call_id"]), body["event"], result)
