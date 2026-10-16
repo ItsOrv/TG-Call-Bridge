@@ -154,3 +154,11 @@ class Runner:
                 self.voice.on_audio = bridge.from_telegram
                 pump = asyncio.create_task(asyncio.to_thread(bridge.run))
                 await self._report(call["call_id"], "answered")
+            if not answered and time.monotonic() - started > self.answer_timeout:
+                return "no_answer", bridge, pump
+            await asyncio.sleep(self.monitor_interval)
+
+    def _at(self, command: str) -> None:
+        try:
+            self.agent.modem.command(command)
+        except Exception as exc:
