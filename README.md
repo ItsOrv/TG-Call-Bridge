@@ -2,18 +2,19 @@
 
 Place a phone call over a real SIM card from a Telegram bot.
 
-> **Status: research prototype. The audio path does not work yet.**
-> The control plane (approvals, call policy, gateway health, CDR) is
-> built and tested. The part that actually moves voice between Telegram
-> and the SIM is unproven — see [Does this work yet?](#does-this-work-yet).
+> **Status: prototype, not yet tried on real hardware.** Everything
+> from the bot to the modem's audio port is built and tested against an
+> emulated modem. Nobody has placed a real call through it yet — see
+> [Does this work yet?](#does-this-work-yet).
 
 ## Why
 
 Sometimes you need to place a call on a specific SIM — a specific
 country, a specific number — but you aren't near that SIM. call-bridge
 turns a phone (or a Linux box with a GSM modem) into a bridge: you
-trigger a call from a Telegram bot, the bridge dials on its SIM, and
-audio flows between you and the bridge.
+trigger a call from a Telegram bot, the bridge rings you back as a
+normal Telegram call, dials the number on its SIM once you pick up, and
+carries the audio between the two.
 
 Typical case: someone abroad wants to reach a relative on an ordinary
 Iranian mobile number who doesn't use Telegram.
@@ -25,8 +26,10 @@ bridge device.
 
 - **bot** — the Telegram-facing control plane. Approvals, call policy,
   gateway health, kill switch. Runs anywhere.
-- **bridge_agent** — runs next to the SIM. Dials/answers on command,
-  keeps the SIM in a known state, reports health.
+- **bridge_agent** — runs next to the SIM, on a Linux box with a USB
+  GSM modem. Polls the bot over HTTP, rings the caller from a Telegram
+  user account (`py-tgcalls`), dials on the modem, pipes audio between
+  the two, reports health.
 - **core** — transport-neutral call rules, so Telegram is one adapter
   rather than something welded through the whole codebase.
 - **pairing** — per-bridge pairing secrets.
@@ -89,8 +92,11 @@ all knowingly agree. No hidden devices.
 | Gateway health, quarantine, kill switch | working, tested |
 | Call records | working, tested |
 | Agent reconnect + hangup on link loss | working, tested |
-| GSM modem AT commands | written, **never tested against real hardware** |
-| Telegram audio leg | **not built** |
+| Bot ↔ bridge HTTP API (commands, call events, heartbeat) | working, tested over real HTTP |
+| GSM modem AT commands, call state via `AT+CLCC` | tested against an emulated modem, **not real hardware** |
+| Audio pump (8 kHz modem ↔ 48 kHz Telegram, jitter buffer) | working, tested with tones end to end |
+| Modem audio port (SIMCom PCM serial, ALSA) | written, **not tried on a real modem** |
+| Telegram call leg (`py-tgcalls` private call) | written against the real library API, **not tried on a live call** |
 | Android bridge | **not built** |
 
 The hard, unsolved problem is injecting audio into an active cellular
@@ -102,14 +108,17 @@ Android". See `docs/architecture.md`.
 ## Running the tests
 
 ```
-python3 -m venv .venv && .venv/bin/pip install pytest
+python3 -m venv .venv
+.venv/bin/pip install -r bot/requirements.txt -r bridge_agent/requirements.txt pytest
 .venv/bin/python -m pytest tests/ -q
+.venv/bin/python tools/e2e_call.py   # one full call against an emulated modem, json report
 ```
 
 ## Docs
 
 - `docs/architecture.md` — design, the two audio options, latency budget, go/no-go gates
 - `docs/plan.md` — phase plan
+- `docs/operator.md` — running a bot and a bridge
 
 ## License
 
