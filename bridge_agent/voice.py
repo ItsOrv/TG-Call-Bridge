@@ -13,3 +13,12 @@ from pytgcalls.types import (
 )
 from pytgcalls.types.raw import AudioParameters
 from telethon import TelegramClient
+
+from bridge_agent.audio import TELEGRAM_RATE
+
+log = logging.getLogger("bridge-agent.voice")
+
+AUDIO_DEVICES = (Device.MICROPHONE, Device.SPEAKER)
+
+
+class NotAnswered(Exception):
