@@ -86,3 +86,11 @@ class LoopbackVoice:
             t = (np.arange(480) + len(self.received) // 2) / 48000
             self.on_audio((8000 * np.sin(2 * np.pi * CALLER_TONE * t)).astype("<i2").tobytes())
 
+    async def hangup(self):
+        self.peer = None
+
+
+def dominant(pcm, rate):
+    x = np.frombuffer(bytes(pcm), dtype="<i2").astype(float)
+    if len(x) < rate // 10:
+        return None
