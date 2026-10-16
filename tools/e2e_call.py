@@ -179,3 +179,11 @@ def main():
         step("answer and end recorded on the bot side", row[0] and row[1] and row[2] == "completed", f"result={row[2]}")
         up = dominant(voice.received, 48000)
         step("sim audio reaches telegram (1 kHz tone, 8k -> 48k)", up and abs(up - SIM_TONE) < 15,
+             f"{len(voice.received)} bytes, peak {up} Hz")
+        down_bytes = open(played, "rb").read() if os.path.exists(played) else b""
+        down = dominant(down_bytes, 8000)
+        step("telegram audio reaches the sim (440 Hz tone, 48k -> 8k)", down and abs(down - CALLER_TONE) < 15,
+             f"{len(down_bytes)} bytes, peak {down} Hz")
+        step("bridge back to idle", agent.state == gateways.IDLE, agent.state)
+
+    asyncio.run(scenario())
