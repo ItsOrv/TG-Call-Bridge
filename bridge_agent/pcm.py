@@ -25,3 +25,12 @@ class SerialPcm:
 
 
 class PipePcm:
+    def __init__(self, capture_cmd: list[str], playback_cmd: list[str]):
+        self.capture = subprocess.Popen(capture_cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.playback = subprocess.Popen(playback_cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+    def read(self, n: int) -> bytes:
+        data = self.capture.stdout.read(n)
+        return data if data and len(data) == n else b""
+
+    def write(self, data: bytes) -> None:
