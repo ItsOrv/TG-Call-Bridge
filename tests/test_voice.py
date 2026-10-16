@@ -66,3 +66,11 @@ def test_declined_call_raises_not_answered():
     assert voice.peer is None
 
 
+def test_incoming_frames_reach_the_bridge_only_from_our_peer():
+    calls = SpyCalls()
+    voice = TelegramVoice(object(), calls)
+    got = []
+    voice.on_audio = got.append
+    voice.peer = 42
+    frames_handler = calls.handlers[0][1]
+    info = Frame.Info()
