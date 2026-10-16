@@ -89,3 +89,12 @@ class FakeLink:
 
     def write(self, data):
         self.written += len(data)
+
+    def close(self):
+        self.closed = True
+
+
+DIAL = {"type": "dial", "call_id": 7, "number": "+989121234567", "caller_id": 42}
+
+
+def make(states, batches, voice=None, link=None, **kw):
