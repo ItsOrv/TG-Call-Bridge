@@ -94,3 +94,11 @@ def dominant(pcm, rate):
     x = np.frombuffer(bytes(pcm), dtype="<i2").astype(float)
     if len(x) < rate // 10:
         return None
+    return float(np.fft.rfftfreq(len(x), 1 / rate)[np.abs(np.fft.rfft(x)).argmax()])
+
+
+async def run_server(box, ready):
+    conn = db.connect(":memory:")
+    secret = pairing.generate_secret()
+    db.register_bridge(conn, "demo", 1, pairing.hash_secret(secret))
+    db.approve_caller(conn, "demo", 42)
