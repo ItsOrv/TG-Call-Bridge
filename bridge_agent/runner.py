@@ -162,3 +162,12 @@ class Runner:
         try:
             self.agent.modem.command(command)
         except Exception as exc:
+            log.warning("%s failed: %s", command, exc)
+
+    async def _report(self, call_id: int, event: str, result: str = "completed") -> None:
+        try:
+            await asyncio.to_thread(self.control.event, call_id, event, result)
+        except Exception as exc:
+            log.warning("couldn't report %s for call #%s: %s", event, call_id, exc)
+
+
