@@ -36,3 +36,11 @@ def test_downsampling_cuts_what_8k_cannot_carry():
     low = resample(high, 48000, 8000)
     rms_in = np.sqrt(np.mean(np.frombuffer(high, dtype="<i2").astype(float) ** 2))
     rms_out = np.sqrt(np.mean(np.frombuffer(low, dtype="<i2").astype(float) ** 2))
+    assert rms_out < rms_in * 0.25
+
+
+def test_jitter_buffer_pads_on_underrun_and_drops_oldest():
+    jb = JitterBuffer(max_bytes=8)
+    jb.push(b"\x01\x00\x02\x00")
+    assert jb.pop(8) == b"\x01\x00\x02\x00" + bytes(4)
+    assert jb.underruns == 1
