@@ -7,3 +7,12 @@ class Unauthorized(Exception):
     pass
 
 
+class HttpControl:
+    def __init__(self, base_url: str, bridge_id: str, secret: str, timeout: float = 10.0):
+        self.base_url = base_url.rstrip("/")
+        self.bridge_id = bridge_id
+        self.secret = secret
+        self.timeout = timeout
+
+    def _request(self, method: str, path: str, body: dict | None = None) -> dict:
+        data = json.dumps(body).encode() if body is not None else None
