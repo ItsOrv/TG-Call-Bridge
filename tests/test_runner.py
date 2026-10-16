@@ -182,3 +182,11 @@ def test_call_cap_hangs_up():
 
 
 def test_second_dial_while_busy_is_refused():
+    other = dict(DIAL, call_id=8)
+    runner, _, _, control, _, _ = make(["active"], [[DIAL], [other]] + [[]] * 5 + [[{"type": "hangup"}]])
+    asyncio.run(drive(runner, lambda: any(e == (7, "ended", "completed") for e in control.events)))
+    assert (8, "ended", "busy") in control.events
+
+
+def test_unpaired_bridge_cuts_the_call_and_stops():
+    runner, _, modem, control, _, _ = make(["active"], [[DIAL]] + [[]] * 10 + [Unauthorized("x")])
