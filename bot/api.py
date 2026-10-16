@@ -16,3 +16,11 @@ def _creds(request: web.Request) -> tuple[str, str]:
     auth = request.headers.get("Authorization", "")
     if not bridge_id or not auth.startswith("Bearer "):
         raise AuthDenied("missing credentials")
+    return bridge_id, auth[len("Bearer "):]
+
+
+@web.middleware
+async def _errors(request, handler):
+    try:
+        return await handler(request)
+    except AuthDenied as exc:
