@@ -35,8 +35,16 @@ the bridge box next to the SIM.
 4. Message the bot `/register <bridge_id>`. Save the pairing secret it
    gives you — it is shown once.
 5. Nobody can call yet. Approve people one at a time:
-6. Nobody can call yet. Approve people one at a time:
    `/approve <bridge_id> <their_telegram_user_id>`
+
+### Bridge (Linux + USB GSM modem)
+
+1. A Telegram **user** account for the bridge — a separate account,
+   not yours. Callers get rung from it. Get `api_id`/`api_hash` for it
+   at my.telegram.org.
+2. `pip install -r bridge_agent/requirements.txt` (needs `ffmpeg`
+   installed for `py-tgcalls`).
+3. Set the environment and run `python -m bridge_agent.runner`. The
 
 ## Day to day
 
