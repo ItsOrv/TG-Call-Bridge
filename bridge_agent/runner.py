@@ -213,3 +213,11 @@ def main() -> None:
     modem = Modem(serial.Serial(env.get("CALL_BRIDGE_MODEM", "/dev/ttyUSB2"), 115200, timeout=1))
     control = HttpControl(env["CALL_BRIDGE_URL"], bridge_id, secret)
     agent = BridgeAgent(bridge_id, secret, modem, control, max_call_seconds=policy.MAX_CALL_SECONDS)
+
+    async def go():
+        client = TelegramClient(
+            env.get("TG_SESSION", "bridge"), int(env["TG_API_ID"]), env["TG_API_HASH"],
+            **parse_proxy(env.get("TG_PROXY")),
+        )
+        voice = TelegramVoice(client)
+        runner = Runner(
