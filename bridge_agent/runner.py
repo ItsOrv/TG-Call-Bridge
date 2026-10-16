@@ -20,3 +20,11 @@ class Runner:
         self.voice = voice
         self.open_audio = open_audio
         self.audio_on = list(audio_on)
+        self.audio_off = list(audio_off)
+        self.poll_interval = poll_interval
+        self.heartbeat_interval = heartbeat_interval
+        self.monitor_interval = monitor_interval
+        self.ring_timeout = ring_timeout
+        self.answer_timeout = answer_timeout
+        self.max_poll_failures = max_poll_failures
+        self.modem_rate = modem_rate
