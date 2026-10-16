@@ -44,3 +44,11 @@ def test_pipe_link_moves_real_bytes(tmp_path):
 
 
 def test_alsa_commands_are_raw_mono_s16():
+    cap, play = alsa_commands("hw:2,0", 8000)
+    assert cap[0] == "arecord" and play[0] == "aplay"
+    assert cap[1:] == play[1:] == ["-D", "hw:2,0", "-f", "S16_LE", "-r", "8000", "-c", "1", "-t", "raw", "-q"]
+
+
+def test_unknown_link_kind():
+    with pytest.raises(ValueError):
+        open_link("usb:whatever", 8000)
