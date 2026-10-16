@@ -215,3 +215,10 @@ def open_calls(conn, bridge_id: str):
         "SELECT id, number, requested_at FROM calls WHERE bridge_id = ? AND ended_at IS NULL",
         (bridge_id,),
     ).fetchall()
+
+
+def get_call(conn, call_id: int):
+    return conn.execute(
+        "SELECT id, bridge_id, caller_id, number, answered_at, ended_at FROM calls WHERE id = ?",
+        (call_id,),
+    ).fetchone()
