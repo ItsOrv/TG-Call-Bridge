@@ -47,3 +47,11 @@ class TelegramVoice:
         params = AudioParameters(TELEGRAM_RATE, 1)
         try:
             await self.calls.play(
+                user_id,
+                MediaStream(ExternalMedia.AUDIO, params, video_flags=MediaStream.Flags.IGNORE),
+                config=CallConfig(timeout=timeout),
+            )
+        except (CallDeclined, CallBusy, TimedOutAnswer) as exc:
+            raise NotAnswered(type(exc).__name__) from exc
+        await self.calls.record(user_id, RecordStream(audio=True, audio_parameters=params))
+        self.peer = user_id
