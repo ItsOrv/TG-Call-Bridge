@@ -171,3 +171,11 @@ class Runner:
             log.warning("couldn't report %s for call #%s: %s", event, call_id, exc)
 
 
+def parse_proxy(url: str | None) -> dict:
+    if not url:
+        return {}
+    u = urlparse(url)
+    if u.scheme in ("socks5", "socks4", "http"):
+        proxy = {"proxy_type": u.scheme, "addr": u.hostname, "port": u.port, "rdns": True}
+        if u.username:
+            proxy.update(username=u.username, password=u.password)
