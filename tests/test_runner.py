@@ -74,12 +74,17 @@ class FakeVoice:
 
 
 class FakeLink:
-    def __init__(self, chunks=50):
+    def __init__(self, chunks=50, explode_after=None):
         self.chunks = chunks
+        self.explode_after = explode_after
         self.written = 0
         self.closed = False
 
     def read(self, n):
+        if self.explode_after is not None:
+            self.explode_after -= 1
+            if self.explode_after < 0:
+                raise OSError("tty went away")
         if self.chunks <= 0:
             import time
             time.sleep(0.01)
@@ -198,7 +203,7 @@ def test_unpaired_bridge_cuts_the_call_and_stops():
 
 def test_losing_the_control_plane_hangs_up_and_reconnects():
     batches = [[DIAL]] + [[]] * 10 + [OSError("down")] * 3
-    runner, agent, modem, control, _, _ = make(["active"], batches, max_poll_failures=3)
+    runner, agent, modem, control, _, _ = make(["active"], batches, link_timeout=0.02)
     asyncio.run(drive(runner, lambda: modem.hangups == 1 and control.events[-1][1] == "ended"))
     assert modem.hangups == 1
     assert control.events[-1] == (7, "ended", "failed")
@@ -211,3 +216,36 @@ def test_parse_proxy():
     mt = parse_proxy("mtproto://ee1234@proxy.example:443")
     assert mt["proxy"] == ("proxy.example", 443, "ee1234")
     assert mt["connection"].__name__ == "ConnectionTcpMTProxyRandomizedIntermediate"
+
+
+def test_audio_link_dying_still_hangs_up_the_sim():
+    link = FakeLink(explode_after=3)
+    runner, agent, modem, control, voice, _ = make(["active"] * 20 + [None], [[DIAL]], link=link)
+    asyncio.run(drive(runner, lambda: any(e[1] == "ended" for e in control.events)))
+    assert control.events[-1] == (7, "ended", "completed")
+    assert modem.hangups == 1 and voice.hung == 1 and link.closed
+    assert runner.call is None and agent.state == gateways.IDLE
+
+
+def test_failed_dial_does_not_wedge_the_bridge():
+    class FlakyModem(ScriptedModem):
+        def __init__(self):
+            super().__init__(["active"] * 5 + [None])
+            self.fail_next = True
+
+        def dial(self, number):
+            if self.fail_next:
+                self.fail_next = False
+                from bridge_agent.modem import ModemError
+                raise ModemError("+CME ERROR: 30")
+            super().dial(number)
+
+    modem = FlakyModem()
+    control = FakeControl([[DIAL], [], [], [dict(DIAL, call_id=8)]])
+    agent = BridgeAgent("b1", "s", modem, control)
+    runner = Runner(agent, control, FakeVoice(), lambda: FakeLink(), poll_interval=0.01,
+                    monitor_interval=0.01, heartbeat_interval=0.05)
+    asyncio.run(drive(runner, lambda: (8, "ended", "completed") in control.events))
+    assert control.events[0] == (7, "ended", "failed")
+    assert (8, "answered", "completed") in control.events
+    assert (8, "ended", "completed") in control.events

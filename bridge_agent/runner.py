@@ -14,7 +14,7 @@ log = logging.getLogger("bridge-agent")
 class Runner:
     def __init__(self, agent, control, voice, open_audio, audio_on=(), audio_off=(),
                  poll_interval=1.0, heartbeat_interval=30.0, monitor_interval=0.5,
-                 ring_timeout=45, answer_timeout=60, max_poll_failures=10, modem_rate=8000):
+                 ring_timeout=45, answer_timeout=60, link_timeout=20.0, modem_rate=8000):
         self.agent = agent
         self.control = control
         self.voice = voice
@@ -26,35 +26,35 @@ class Runner:
         self.monitor_interval = monitor_interval
         self.ring_timeout = ring_timeout
         self.answer_timeout = answer_timeout
-        self.max_poll_failures = max_poll_failures
+        self.link_timeout = link_timeout
         self.modem_rate = modem_rate
         self.call = None
         self.call_task = None
+        self.bridge = None
+        self.pump = None
         self.stop_reason = None
         self.stopped = asyncio.Event()
         voice.on_hangup = self._remote_hangup
 
     async def run(self) -> None:
         await self._connect()
-        failures = 0
-        last_beat = time.monotonic()
+        last_ok = last_beat = time.monotonic()
         while not self.stopped.is_set():
             try:
                 commands = await asyncio.to_thread(self.control.poll)
-                failures = 0
+                last_ok = time.monotonic()
             except Unauthorized:
                 log.error("credential rejected, this bridge was unpaired or rotated — stopping")
                 await self._cut("failed")
                 self.stopped.set()
                 break
             except Exception as exc:
-                failures += 1
-                log.warning("poll failed (%d): %s", failures, exc)
-                if failures >= self.max_poll_failures:
+                log.warning("poll failed: %s", exc)
+                if time.monotonic() - last_ok >= self.link_timeout:
                     await self._cut("failed")
                     self.agent.on_connection_lost()
                     await self._connect()
-                    failures = 0
+                    last_ok = time.monotonic()
                 await asyncio.sleep(self.poll_interval)
                 continue
             for command in commands:
@@ -94,9 +94,8 @@ class Runner:
 
     async def _place(self, call: dict) -> None:
         result = "failed"
-        bridge = None
-        pump = None
         dialed = False
+        self.bridge = self.pump = None
         try:
             try:
                 await self.voice.ring(call["caller_id"], self.ring_timeout)
@@ -106,56 +105,66 @@ class Runner:
             if self.stop_reason:
                 result = "completed"
                 return
+            dialed = True
             if not await asyncio.to_thread(self.agent.dial, call["number"]):
                 return
-            dialed = True
-            result, bridge, pump = await self._monitor(call)
+            result = await self._monitor(call)
         except Exception as exc:
             log.exception("call #%s broke: %s", call["call_id"], exc)
             result = "failed"
         finally:
-            if bridge is not None:
-                bridge.stop()
-                await pump
-                bridge.link.close()
             if dialed:
                 for cmd in self.audio_off:
                     await asyncio.to_thread(self._at, cmd)
                 await asyncio.to_thread(self.agent.hangup)
             await self.voice.hangup()
             self.voice.on_audio = None
+            await self._stop_audio()
             self.call = None
             await self._report(call["call_id"], "ended", result)
 
-    async def _monitor(self, call: dict):
+    async def _stop_audio(self) -> None:
+        bridge, pump, self.bridge, self.pump = self.bridge, self.pump, None, None
+        if bridge is None:
+            return
+        bridge.stop()
+        try:
+            await pump
+        except Exception as exc:
+            log.warning("audio pump died: %s", exc)
+        try:
+            bridge.link.close()
+        except Exception as exc:
+            log.warning("closing audio link failed: %s", exc)
+
+    async def _monitor(self, call: dict) -> str:
         loop = asyncio.get_running_loop()
         answered = False
-        bridge = pump = None
         started = time.monotonic()
         while True:
             if self.stop_reason == "failed":
-                return "failed", bridge, pump
+                return "failed"
             if self.stop_reason:
-                return ("completed" if answered else "no_answer"), bridge, pump
+                return "completed" if answered else "no_answer"
             if self.agent.call_expired():
-                return "timeout", bridge, pump
+                return "timeout"
             state = await asyncio.to_thread(self.agent.modem.call_state)
             if state is None:
-                return ("completed" if answered else "no_answer"), bridge, pump
+                return "completed" if answered else "no_answer"
             if state == "active" and not answered:
                 answered = True
                 for cmd in self.audio_on:
                     await asyncio.to_thread(self._at, cmd)
-                bridge = AudioBridge(
+                self.bridge = AudioBridge(
                     self.open_audio(),
                     lambda f: asyncio.run_coroutine_threadsafe(self.voice.send(f), loop),
                     modem_rate=self.modem_rate,
                 )
-                self.voice.on_audio = bridge.from_telegram
-                pump = asyncio.create_task(asyncio.to_thread(bridge.run))
+                self.voice.on_audio = self.bridge.from_telegram
+                self.pump = asyncio.create_task(asyncio.to_thread(self.bridge.run))
                 await self._report(call["call_id"], "answered")
             if not answered and time.monotonic() - started > self.answer_timeout:
-                return "no_answer", bridge, pump
+                return "no_answer"
             await asyncio.sleep(self.monitor_interval)
 
     def _at(self, command: str) -> None:
@@ -211,7 +220,7 @@ def main() -> None:
     audio_spec = env.get("CALL_BRIDGE_AUDIO", "serial:/dev/ttyUSB4")
 
     modem = Modem(serial.Serial(env.get("CALL_BRIDGE_MODEM", "/dev/ttyUSB2"), 115200, timeout=1))
-    control = HttpControl(env["CALL_BRIDGE_URL"], bridge_id, secret)
+    control = HttpControl(env["CALL_BRIDGE_URL"], bridge_id, secret, timeout=5)
     agent = BridgeAgent(bridge_id, secret, modem, control, max_call_seconds=policy.MAX_CALL_SECONDS)
 
     async def go():
