@@ -51,3 +51,12 @@ async def _sync(fn):
     return fn()
 
 
+def test_real_http_round_trip(server):
+    conn, ctl, url, call = server
+    control = HttpControl(url, "b1", "s")
+    control.heartbeat("b1", "s", gateways.IDLE)
+    handle = call(lambda: ctl.start_call(CallRequest("b1", 42, "+989121234567")))
+    [cmd] = control.poll()
+    assert cmd == {"type": "dial", "call_id": handle.call_id, "number": "+989121234567", "caller_id": 42}
+    control.event(handle.call_id, "answered")
+    assert call(lambda: db.get_bridge(conn, "b1")[3]) == gateways.IN_CALL
