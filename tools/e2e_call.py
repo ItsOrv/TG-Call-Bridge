@@ -43,3 +43,12 @@ class EmulatedModem(threading.Thread):
             except OSError:
                 return
             while b"\r" in buf:
+                line, buf = buf.split(b"\r", 1)
+                cmd = line.decode().strip()
+                if cmd:
+                    self.log.append(cmd)
+                    os.write(self.master, self.reply(cmd))
+
+    def reply(self, cmd):
+        if cmd.startswith("ATD"):
+            self.in_call = True
