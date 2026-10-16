@@ -38,3 +38,12 @@ class TelegramVoice:
     @classmethod
     def create(cls, api_id: int, api_hash: str, session: str, proxy=None):
         return cls(TelegramClient(session, api_id, api_hash, proxy=proxy))
+
+    async def start(self) -> None:
+        await self.client.start()
+        await self.calls.start()
+
+    async def ring(self, user_id: int, timeout: int = 45) -> None:
+        params = AudioParameters(TELEGRAM_RATE, 1)
+        try:
+            await self.calls.play(
