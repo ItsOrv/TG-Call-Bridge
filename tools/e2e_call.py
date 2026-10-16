@@ -119,3 +119,12 @@ def main():
                "import sys,time,math,struct\n"
                "for n in range(400):\n"
                f" sys.stdout.buffer.write(b''.join(struct.pack('<h', int(8000*math.sin(2*math.pi*{SIM_TONE}*(n*160+i)/8000))) for i in range(160)))\n"
+               " sys.stdout.buffer.flush(); time.sleep(0.02)\n"]
+    playback = [sys.executable, "-c", f"import sys,shutil; shutil.copyfileobj(sys.stdin.buffer, open({played!r},'wb'), 320)"]
+
+    server_loop = asyncio.new_event_loop()
+    box, ready = {}, threading.Event()
+    threading.Thread(target=lambda: (asyncio.set_event_loop(server_loop),
+                                     server_loop.run_until_complete(run_server(box, ready)),
+                                     server_loop.run_forever()), daemon=True).start()
+    ready.wait(5)
