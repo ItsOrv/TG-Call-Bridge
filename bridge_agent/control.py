@@ -34,3 +34,11 @@ class HttpControl:
                 raise Unauthorized("bridge credential rejected") from exc
             raise
 
+    def heartbeat(self, bridge_id: str, secret: str, state: str) -> None:
+        self._request("POST", "/v1/heartbeat", {"state": state})
+
+    def poll(self) -> list:
+        return self._request("GET", "/v1/commands")["commands"]
+
+    def event(self, call_id: int, event: str, result: str = "completed") -> None:
+        self._request("POST", "/v1/events", {"call_id": call_id, "event": event, "result": result})
