@@ -131,3 +131,12 @@ def test_full_call_rings_caller_dials_bridges_audio_and_reports():
     assert voice.sent and all(n == 960 for n in voice.sent)
     assert link.written > 0 and link.closed
     assert modem.hangups == 1 and voice.hung == 1
+    assert agent.state == gateways.IDLE
+    assert gateways.IDLE in control.beats
+
+
+def test_caller_declines_nothing_is_dialed():
+    runner, _, modem, control, voice, _ = make([None], [[DIAL]], voice=FakeVoice(answer=False))
+    asyncio.run(drive(runner, lambda: control.events))
+    assert control.events == [(7, "ended", "declined")]
+    assert modem.commands == []
