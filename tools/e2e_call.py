@@ -52,3 +52,11 @@ class EmulatedModem(threading.Thread):
     def reply(self, cmd):
         if cmd.startswith("ATD"):
             self.in_call = True
+        elif cmd == "AT+CHUP":
+            self.in_call = False
+        elif cmd == "AT+CLCC" and self.in_call:
+            if self.ring_polls > 0:
+                self.ring_polls -= 1
+                stat = 3
+            elif self.active_polls > 0:
+                self.active_polls -= 1
