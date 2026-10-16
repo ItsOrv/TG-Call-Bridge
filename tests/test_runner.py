@@ -190,3 +190,12 @@ def test_second_dial_while_busy_is_refused():
 
 def test_unpaired_bridge_cuts_the_call_and_stops():
     runner, _, modem, control, _, _ = make(["active"], [[DIAL]] + [[]] * 10 + [Unauthorized("x")])
+    asyncio.run(drive(runner, lambda: runner.stopped.is_set()))
+    assert runner.stopped.is_set()
+    assert control.events[-1] == (7, "ended", "failed")
+    assert modem.hangups == 1
+
+
+def test_losing_the_control_plane_hangs_up_and_reconnects():
+    batches = [[DIAL]] + [[]] * 10 + [OSError("down")] * 3
+    runner, agent, modem, control, _, _ = make(["active"], batches, max_poll_failures=3)
