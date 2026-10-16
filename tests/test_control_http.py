@@ -16,3 +16,12 @@ def server():
     ready = threading.Event()
     box = {}
 
+    async def start():
+        conn = db.connect(":memory:")
+        db.register_bridge(conn, "b1", owner_id=1, secret_hash=pairing.hash_secret("s"))
+        db.approve_caller(conn, "b1", 42)
+        box["conn"], box["ctl"] = conn, CallController(conn)
+        runner = web.AppRunner(api.build(box["ctl"]))
+        await runner.setup()
+        site = web.TCPSite(runner, "127.0.0.1", 0)
+        await site.start()
