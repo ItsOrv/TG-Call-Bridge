@@ -60,3 +60,11 @@ def test_real_http_round_trip(server):
     assert cmd == {"type": "dial", "call_id": handle.call_id, "number": "+989121234567", "caller_id": 42}
     control.event(handle.call_id, "answered")
     assert call(lambda: db.get_bridge(conn, "b1")[3]) == gateways.IN_CALL
+    control.event(handle.call_id, "ended", "busy")
+    assert call(lambda: db.get_call(conn, handle.call_id)[5]) is not None
+
+
+def test_wrong_secret_raises_unauthorized(server):
+    _, _, url, _ = server
+    with pytest.raises(Unauthorized):
+        HttpControl(url, "b1", "wrong").poll()
