@@ -22,3 +22,12 @@ class ScriptedModem:
         self.hangups += 1
 
     def command(self, cmd):
+        self.commands.append(cmd)
+
+    def call_state(self):
+        return self.states.pop(0) if len(self.states) > 1 else self.states[0]
+
+
+class FakeControl:
+    def __init__(self, batches):
+        self.batches = list(batches)
