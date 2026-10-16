@@ -62,3 +62,12 @@ class FakeLink:
         self.written.append(data)
 
 
+def test_pump_sends_two_10ms_frames_per_20ms_chunk_and_writes_back():
+    sent = []
+    link = FakeLink([tone(440, 8000, 20)] * 3)
+    bridge = AudioBridge(link, sent.append)
+    bridge.from_telegram(tone(440, 48000, 20))
+    bridge.run()
+    assert len(sent) == 6
+    assert all(len(f) == frame_bytes(48000, 10) == 960 for f in sent)
+    assert [len(w) for w in link.written] == [320, 320, 320]
