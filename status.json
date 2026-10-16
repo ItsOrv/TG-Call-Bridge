@@ -19,10 +19,15 @@
     {
       "item": "build the missing parts: bot<->bridge channel, call-state detection, audio leg",
       "status": "done",
+      "proof": "commits e38da55..4acda5d: bot/api.py, controller queue/events, AT+CLCC, bridge_agent/{audio,pcm,voice,runner,control}.py; independent review found 6 bugs, all fixed with regression tests"
+    },
+    {
+      "item": "test bot, WebRTC and audio fully",
       "status": "blocked",
-      "proof_done": "re-verified 2026-10-06: 63/63 pytest pass, tools/smoke.py 12/12 end-to-end checks pass (approval, dial, concurrency refusal, hangup, link loss, kill switch, unpair, no audio stored). No call-bridge process running on this server, no bot token or userbot session anywhere on disk (checked env, systemd, docker, /srv — nothing).",
-      "blocked_reason": "WebRTC/audio code does not exist in the repo yet (grep confirms zero pytgcalls/tgcaller/webrtc code outside docs) — the phase 3 spike itself hasn't been written, so there is nothing live to test beyond the control plane above.",
-      "blocked_on": "pouria: real bot token + a Telegram account for the userbot session (own account or throwaway — recommend throwaway per docs/architecture.md). Asked in this topic on 2026-08-17 and again today, still open."
+      "proof_done": "119/119 pytest; tools/e2e_call.py 7/7 — real HTTP API + real Modem class over a pty-emulated SIMCom + real audio pipes, 1 kHz SIM tone reaches Telegram side at 1000 Hz, 440 Hz Telegram tone reaches SIM side at 440 Hz; tools/smoke.py 12/12; voice.py checked against installed py-tgcalls 3.0.0 types",
+      "blocked_reason": "the live part (real Telegram call media, real modem audio, latency G1) can't run without credentials and hardware",
+      "blocked_on": "pouria: bot token + burner Telegram account (api_id/api_hash) for the bridge + a USB GSM modem (e.g. SIM7600) with a SIM — first asked 2026-08-17"
     }
-  ]
+  ],
+  "resolved": []
 }
