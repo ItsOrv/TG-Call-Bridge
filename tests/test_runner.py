@@ -207,3 +207,7 @@ def test_losing_the_control_plane_hangs_up_and_reconnects():
 def test_parse_proxy():
     assert parse_proxy(None) == {}
     socks = parse_proxy("socks5://u:p@127.0.0.1:1080")["proxy"]
+    assert socks["addr"] == "127.0.0.1" and socks["port"] == 1080 and socks["username"] == "u"
+    mt = parse_proxy("mtproto://ee1234@proxy.example:443")
+    assert mt["proxy"] == ("proxy.example", 443, "ee1234")
+    assert mt["connection"].__name__ == "ConnectionTcpMTProxyRandomizedIntermediate"
