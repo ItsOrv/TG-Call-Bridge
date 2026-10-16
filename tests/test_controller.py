@@ -137,3 +137,12 @@ def test_hangup_before_pickup_drops_the_dial():
     ctl.start_call(req())
     assert ctl.hangup("b1") == 1
     assert ctl.take_commands("b1", "s") == [{"type": "hangup"}]
+    assert db.get_bridge(conn, "b1")[3] == gateways.IDLE
+
+
+def test_hangup_with_no_call_sends_nothing():
+    conn, ctl = setup_bridge()
+    db.rotate_secret(conn, "b1", pairing.hash_secret("s"))
+    assert ctl.hangup("b1") == 0
+    assert ctl.take_commands("b1", "s") == []
+
