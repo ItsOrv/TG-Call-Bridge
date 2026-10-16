@@ -24,3 +24,12 @@ async def _errors(request, handler):
     try:
         return await handler(request)
     except AuthDenied as exc:
+        log.warning("rejected %s from %s: %s", request.path, request.remote, exc)
+        return web.json_response({"error": "unauthorized"}, status=401)
+    except (ValueError, KeyError, TypeError) as exc:
+        return web.json_response({"error": f"bad request: {exc}"}, status=400)
+
+
+def build(controller, notify=None) -> web.Application:
+    async def heartbeat(request):
+        bridge_id, secret = _creds(request)
