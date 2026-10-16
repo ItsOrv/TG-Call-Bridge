@@ -163,3 +163,12 @@ def test_report_on_finished_call_is_ignored():
     db.rotate_secret(conn, "b1", pairing.hash_secret("s"))
     handle = ctl.start_call(req())
     ctl.hangup("b1")
+    assert ctl.report("b1", "s", handle.call_id, "answered") is None
+
+
+def test_report_cannot_touch_another_bridges_call():
+    conn, ctl = setup_bridge()
+    db.register_bridge(conn, "b2", owner_id=1, secret_hash=pairing.hash_secret("t"))
+    handle = ctl.start_call(req())
+    assert ctl.report("b2", "t", handle.call_id, "ended", "failed") is None
+    assert db.get_call(conn, handle.call_id)[5] is None
