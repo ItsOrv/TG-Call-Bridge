@@ -1,7 +1,8 @@
 import pytest
 
 from bot import db, gateways, policy
-from core.controller import CallController, CallDenied, CallRequest
+from core.controller import AuthDenied, CallController, CallDenied, CallRequest
+from pairing import pairing
 
 
 def setup_bridge(approved=True, state=gateways.IDLE):

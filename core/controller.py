@@ -136,6 +136,10 @@ class CallController:
             db.set_state(self.conn, bridge_id, gateways.IDLE)
         return len(calls)
 
+    def _send_hangup(self, bridge_id: str) -> None:
+        self.outbox[bridge_id] = [c for c in self.outbox[bridge_id] if c["type"] != "dial"]
+        self.outbox[bridge_id].append({"type": "hangup"})
+
     def mark_answered(self, handle: CallHandle) -> None:
         db.set_state(self.conn, handle.bridge_id, gateways.IN_CALL)
         db.log_call_answered(self.conn, handle.call_id)
@@ -143,7 +147,7 @@ class CallController:
 
     def end_call(self, handle: CallHandle, result: str = "completed") -> None:
         db.log_call_end(self.conn, handle.call_id, result)
-        if result == "completed":
+        if result not in FAULT_RESULTS:
             db.set_state(self.conn, handle.bridge_id, gateways.IDLE)
             return
         failures = db.bump_failures(self.conn, handle.bridge_id)
@@ -157,6 +161,7 @@ class CallController:
         for call_id, _, _ in db.open_calls(self.conn, bridge_id):
             db.log_call_end(self.conn, call_id, "killed")
             stopped += 1
+        self._send_hangup(bridge_id)
         db.set_enabled(self.conn, bridge_id, False)
         db.set_state(self.conn, bridge_id, gateways.QUARANTINED)
         return stopped
