@@ -1,8 +1,18 @@
+import re
 import time
 
 
 class ModemError(Exception):
     pass
+
+
+CALL_STATES = {
+    "0": "active",
+    "1": "held",
+    "2": "dialing",
+    "3": "alerting",
+    "4": "incoming",
+    "5": "waiting",
 
 
 class Modem:
