@@ -27,3 +27,12 @@ def test_tone_survives_up_and_down():
     back = resample(up, 48000, 8000)
     assert abs(dominant_freq(back, 8000) - 1000) <= 10
     a = np.frombuffer(src, dtype="<i2").astype(float)[20:-20]
+    b = np.frombuffer(back, dtype="<i2").astype(float)[20:-20]
+    assert np.corrcoef(a, b)[0, 1] > 0.95
+
+
+def test_downsampling_cuts_what_8k_cannot_carry():
+    high = tone(7000, 48000, 200)
+    low = resample(high, 48000, 8000)
+    rms_in = np.sqrt(np.mean(np.frombuffer(high, dtype="<i2").astype(float) ** 2))
+    rms_out = np.sqrt(np.mean(np.frombuffer(low, dtype="<i2").astype(float) ** 2))
