@@ -104,3 +104,11 @@ class Runner:
                 result = "declined"
                 return
             if self.stop_reason:
+                result = "completed"
+                return
+            if not await asyncio.to_thread(self.agent.dial, call["number"]):
+                return
+            dialed = True
+            result, bridge, pump = await self._monitor(call)
+        except Exception as exc:
+            log.exception("call #%s broke: %s", call["call_id"], exc)
