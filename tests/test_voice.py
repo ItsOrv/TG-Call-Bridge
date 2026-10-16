@@ -99,3 +99,11 @@ def test_remote_hangup_fires_callback_and_send_is_a_noop_after():
 
     async def on_hangup():
         ended.append(True)
+
+    voice.on_hangup = on_hangup
+    voice.peer = 42
+    asyncio.run(voice.send(bytes(960)))
+    asyncio.run(calls.handlers[1][1](None, ChatUpdate(42, ChatUpdate.Status.DISCARDED_CALL)))
+    asyncio.run(voice.send(bytes(960)))
+    assert ended == [True]
+    assert [d[0] for d in calls.done] == ["send"]
