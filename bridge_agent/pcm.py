@@ -43,3 +43,12 @@ class PipePcm:
     def close(self) -> None:
         for proc in (self.capture, self.playback):
             proc.kill()
+            proc.wait()
+
+
+def alsa_commands(device: str, rate: int) -> tuple[list[str], list[str]]:
+    fmt = ["-D", device, "-f", "S16_LE", "-r", str(rate), "-c", "1", "-t", "raw", "-q"]
+    return ["arecord", *fmt], ["aplay", *fmt]
+
+
+def open_link(spec: str, rate: int):
