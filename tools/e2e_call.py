@@ -111,3 +111,11 @@ async def run_server(box, ready):
                url=f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}")
     ready.set()
 
+
+def main():
+    tmp = tempfile.mkdtemp()
+    played = os.path.join(tmp, "to_sim.raw")
+    capture = [sys.executable, "-c",
+               "import sys,time,math,struct\n"
+               "for n in range(400):\n"
+               f" sys.stdout.buffer.write(b''.join(struct.pack('<h', int(8000*math.sin(2*math.pi*{SIM_TONE}*(n*160+i)/8000))) for i in range(160)))\n"
