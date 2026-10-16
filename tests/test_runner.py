@@ -173,3 +173,12 @@ def test_caller_hanging_up_on_telegram_ends_the_sim_call():
     assert modem.hangups == 1
 
 
+def test_call_cap_hangs_up():
+    runner, agent, modem, control, _, _ = make(["active"], [[DIAL]])
+    agent.max_call_seconds = 0.1
+    asyncio.run(drive(runner, lambda: any(e[1] == "ended" for e in control.events)))
+    assert control.events[-1] == (7, "ended", "timeout")
+    assert modem.hangups == 1
+
+
+def test_second_dial_while_busy_is_refused():
