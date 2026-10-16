@@ -295,8 +295,15 @@ async def start_api(app: Application) -> None:
 
 async def stop_api(app: Application) -> None:
     runner = app.bot_data.get("api_runner")
+    if runner is not None:
+        await runner.cleanup()
+
+
 def build_app(token: str) -> Application:
-    app = Application.builder().token(token).build()
+    app = (
+        Application.builder()
+        .token(token)
+        .post_init(start_api)
     conn = db.connect(DB_PATH)
     app.bot_data["db"] = conn
     app.bot_data["controller"] = CallController(conn)
