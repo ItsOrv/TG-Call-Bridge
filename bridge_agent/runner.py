@@ -188,3 +188,11 @@ def parse_proxy(url: str | None) -> dict:
         }
     raise ValueError(f"unsupported proxy {url!r}, want socks5://host:port or mtproto://secret@host:port")
 
+
+def _split(value: str) -> list[str]:
+    return [c.strip() for c in value.split(";") if c.strip()]
+
+
+def main() -> None:
+    import serial
+    from telethon import TelegramClient
