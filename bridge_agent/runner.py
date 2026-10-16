@@ -136,30 +136,31 @@ class Runner:
             bridge.link.close()
         except Exception as exc:
             log.warning("closing audio link failed: %s", exc)
+
+    async def _monitor(self, call: dict) -> str:
         loop = asyncio.get_running_loop()
         answered = False
-        bridge = pump = None
         started = time.monotonic()
         while True:
             if self.stop_reason == "failed":
-                return "failed", bridge, pump
+                return "failed"
             if self.stop_reason:
-                return ("completed" if answered else "no_answer"), bridge, pump
+                return "completed" if answered else "no_answer"
             if self.agent.call_expired():
-                return "timeout", bridge, pump
+                return "timeout"
             state = await asyncio.to_thread(self.agent.modem.call_state)
             if state is None:
-                return ("completed" if answered else "no_answer"), bridge, pump
+                return "completed" if answered else "no_answer"
             if state == "active" and not answered:
                 answered = True
                 for cmd in self.audio_on:
                     await asyncio.to_thread(self._at, cmd)
-                bridge = AudioBridge(
+                self.bridge = AudioBridge(
                     self.open_audio(),
                     lambda f: asyncio.run_coroutine_threadsafe(self.voice.send(f), loop),
                     modem_rate=self.modem_rate,
                 )
-                self.voice.on_audio = bridge.from_telegram
+                self.voice.on_audio = self.bridge.from_telegram
                 pump = asyncio.create_task(asyncio.to_thread(bridge.run))
                 await self._report(call["call_id"], "answered")
             if not answered and time.monotonic() - started > self.answer_timeout:
