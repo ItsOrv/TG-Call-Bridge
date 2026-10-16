@@ -286,6 +286,15 @@ def notifier(app: Application):
 
 
 async def start_api(app: Application) -> None:
+    runner = web.AppRunner(api.build(app.bot_data["controller"], notifier(app)))
+    await runner.setup()
+    await web.TCPSite(runner, API_HOST, API_PORT).start()
+    app.bot_data["api_runner"] = runner
+    log.info("bridge api listening on %s:%s", API_HOST, API_PORT)
+
+
+async def stop_api(app: Application) -> None:
+    runner = app.bot_data.get("api_runner")
 def build_app(token: str) -> Application:
     app = Application.builder().token(token).build()
     conn = db.connect(DB_PATH)
