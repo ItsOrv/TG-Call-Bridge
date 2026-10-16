@@ -21,13 +21,20 @@ call SIM for calls only.
 
 ## Setup
 
+You need two machines: a server outside the country for the bot, and
+the bridge box next to the SIM.
+
+### Bot (server)
+
 1. Create a bot with @BotFather, keep the token out of git.
 2. `pip install -r bot/requirements.txt`
 3. `CALL_BRIDGE_BOT_TOKEN=... python -m bot.bot`
+   The bot also serves the bridge API on `CALL_BRIDGE_API_PORT`
+   (default 8080). Put it behind HTTPS (nginx/Caddy) — the bridge
+   sends its secret on every request.
 4. Message the bot `/register <bridge_id>`. Save the pairing secret it
    gives you — it is shown once.
-5. On the bridge device: `pip install -r bridge_agent/requirements.txt`,
-   then point the agent at your serial device and enter the secret.
+5. Nobody can call yet. Approve people one at a time:
 6. Nobody can call yet. Approve people one at a time:
    `/approve <bridge_id> <their_telegram_user_id>`
 
