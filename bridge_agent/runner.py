@@ -113,19 +113,21 @@ class Runner:
             log.exception("call #%s broke: %s", call["call_id"], exc)
             result = "failed"
         finally:
-                bridge.stop()
-                await pump
-                bridge.link.close()
             if dialed:
                 for cmd in self.audio_off:
                     await asyncio.to_thread(self._at, cmd)
                 await asyncio.to_thread(self.agent.hangup)
             await self.voice.hangup()
             self.voice.on_audio = None
+            await self._stop_audio()
             self.call = None
             await self._report(call["call_id"], "ended", result)
 
-    async def _monitor(self, call: dict):
+    async def _stop_audio(self) -> None:
+        bridge, pump, self.bridge, self.pump = self.bridge, self.pump, None, None
+        if bridge is None:
+            return
+        bridge.stop()
         loop = asyncio.get_running_loop()
         answered = False
         bridge = pump = None
