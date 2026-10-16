@@ -117,6 +117,15 @@ class CallController:
     def report(self, bridge_id: str, secret: str, call_id: int, event: str, result: str = "completed"):
         self.authenticate(bridge_id, secret)
         if event not in EVENTS:
+            raise ValueError(f"unknown event: {event}")
+        handle = self.open_call(bridge_id, call_id)
+        if handle is None:
+            return None
+        if event == "answered":
+            self.mark_answered(handle)
+        else:
+            self.end_call(handle, result)
+        return handle
 
     def mark_answered(self, handle: CallHandle) -> None:
         db.set_state(self.conn, handle.bridge_id, gateways.IN_CALL)
