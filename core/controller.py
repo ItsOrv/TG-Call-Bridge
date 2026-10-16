@@ -1,7 +1,12 @@
+from collections import defaultdict
 from dataclasses import dataclass
 
 from bot import db, gateways, policy
 from pairing import pairing
+
+
+FAULT_RESULTS = {"failed"}
+EVENTS = {"answered", "ended"}
 
 
 class CallDenied(Exception):
@@ -24,6 +29,7 @@ class CallHandle:
     call_id: int
     bridge_id: str
     number: str
+    caller_id: int = 0
 
 
 class CallController:
@@ -35,6 +41,7 @@ class CallController:
 
     def __init__(self, conn):
         self.conn = conn
+        self.outbox = defaultdict(list)
 
     def authenticate(self, bridge_id: str, secret: str):
         bridge = db.get_bridge(self.conn, bridge_id)
@@ -91,7 +98,8 @@ class CallController:
         )
         db.set_state(self.conn, request.bridge_id, gateways.DIALING)
         db.log_call_dialing(self.conn, call_id)
-        return CallHandle(call_id=call_id, bridge_id=request.bridge_id, number=number)
+        self.outbox[request.bridge_id].append(
+            {"type": "dial", "call_id": call_id, "number": number, "caller_id": request.caller_id}
 
     def mark_answered(self, handle: CallHandle) -> None:
         db.set_state(self.conn, handle.bridge_id, gateways.IN_CALL)
