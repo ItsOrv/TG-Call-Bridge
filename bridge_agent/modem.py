@@ -64,6 +64,11 @@ class Modem:
 
     def call_state(self) -> str | None:
         for line in self._send("AT+CLCC").splitlines():
+            m = _CLCC.match(line)
+            if m and m.group(3) == "0":
+                return CALL_STATES.get(m.group(2))
+        return None
+
     def ping(self) -> bool:
         try:
             self._send("AT")
