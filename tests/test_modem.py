@@ -72,3 +72,12 @@ def test_call_state_ignores_data_calls():
 
 
 def test_stale_input_is_flushed_before_a_command():
+    class BufferedPort(FakePort):
+        flushed = 0
+
+        def reset_input_buffer(self):
+            self.flushed += 1
+
+    port = BufferedPort([b"OK\r\n"])
+    Modem(port).ping()
+    assert port.flushed == 1
