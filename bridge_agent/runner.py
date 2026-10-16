@@ -112,3 +112,11 @@ class Runner:
             result, bridge, pump = await self._monitor(call)
         except Exception as exc:
             log.exception("call #%s broke: %s", call["call_id"], exc)
+            result = "failed"
+        finally:
+            if bridge is not None:
+                bridge.stop()
+                await pump
+                bridge.link.close()
+            if dialed:
+                for cmd in self.audio_off:
