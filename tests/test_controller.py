@@ -120,3 +120,12 @@ def test_start_call_queues_dial_for_the_bridge():
     assert ctl.take_commands("b1", "s") == [
         {"type": "dial", "call_id": handle.call_id, "number": "+989121234567", "caller_id": 42}
     ]
+    assert ctl.take_commands("b1", "s") == []
+
+
+def test_commands_need_the_bridge_secret():
+    conn, ctl = setup_bridge()
+    db.rotate_secret(conn, "b1", pairing.hash_secret("s"))
+    ctl.start_call(req())
+    with pytest.raises(AuthDenied):
+        ctl.take_commands("b1", "wrong")
