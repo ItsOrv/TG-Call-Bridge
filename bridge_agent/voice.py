@@ -22,3 +22,11 @@ AUDIO_DEVICES = (Device.MICROPHONE, Device.SPEAKER)
 
 
 class NotAnswered(Exception):
+    pass
+
+
+class TelegramVoice:
+    def __init__(self, client, calls=None):
+        self.client = client
+        self.calls = calls or PyTgCalls(client)
+        self.peer = None
