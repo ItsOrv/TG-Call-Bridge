@@ -52,3 +52,10 @@ def alsa_commands(device: str, rate: int) -> tuple[list[str], list[str]]:
 
 
 def open_link(spec: str, rate: int):
+    kind, _, target = spec.partition(":")
+    if kind == "serial":
+        import serial
+        return SerialPcm(serial.Serial(target, baudrate=115200, timeout=0.1))
+    if kind == "alsa":
+        return PipePcm(*alsa_commands(target, rate))
+    raise ValueError(f"unknown audio link {spec!r}, want serial:/dev/... or alsa:hw:...")
