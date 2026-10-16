@@ -111,3 +111,12 @@ def test_kill_ends_open_calls_and_disables():
     assert ctl.kill("b1") == 1
     assert db.active_call_count(conn, "b1") == 0
     assert db.get_bridge(conn, "b1")[6] == 0
+
+
+def test_start_call_queues_dial_for_the_bridge():
+    conn, ctl = setup_bridge()
+    db.rotate_secret(conn, "b1", pairing.hash_secret("s"))
+    handle = ctl.start_call(req())
+    assert ctl.take_commands("b1", "s") == [
+        {"type": "dial", "call_id": handle.call_id, "number": "+989121234567", "caller_id": 42}
+    ]
