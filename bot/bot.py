@@ -277,6 +277,15 @@ def notifier(app: Application):
     async def notify(handle, event, result):
         template = EVENT_TEXT.get((event, result), "call #{id} — " + f"{event} ({result})")
         try:
+            await app.bot.send_message(
+                handle.caller_id, template.format(id=handle.call_id, number=handle.number)
+            )
+        except Exception as exc:
+            log.warning("couldn't tell %s about call #%s: %s", handle.caller_id, handle.call_id, exc)
+    return notify
+
+
+async def start_api(app: Application) -> None:
 def build_app(token: str) -> Application:
     app = Application.builder().token(token).build()
     conn = db.connect(DB_PATH)
