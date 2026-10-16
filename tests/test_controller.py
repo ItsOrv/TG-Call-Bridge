@@ -129,3 +129,11 @@ def test_commands_need_the_bridge_secret():
     ctl.start_call(req())
     with pytest.raises(AuthDenied):
         ctl.take_commands("b1", "wrong")
+
+
+def test_hangup_before_pickup_drops_the_dial():
+    conn, ctl = setup_bridge()
+    db.rotate_secret(conn, "b1", pairing.hash_secret("s"))
+    ctl.start_call(req())
+    assert ctl.hangup("b1") == 1
+    assert ctl.take_commands("b1", "s") == [{"type": "hangup"}]
