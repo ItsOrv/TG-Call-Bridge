@@ -87,3 +87,11 @@ class Runner:
     async def _remote_hangup(self) -> None:
         self.stop_reason = self.stop_reason or "completed"
 
+    async def _cut(self, reason: str) -> None:
+        if self.call_task is not None and not self.call_task.done():
+            self.stop_reason = self.stop_reason or reason
+            await self.call_task
+
+    async def _place(self, call: dict) -> None:
+        result = "failed"
+        bridge = None
