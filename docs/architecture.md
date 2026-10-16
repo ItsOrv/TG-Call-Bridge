@@ -109,9 +109,9 @@ caller (Telegram)
   calls through which bridge. No open access — every caller has to be
   explicitly approved by the bridge owner before `/call` does
   anything.
-- On an approved `/call`, creates/reuses a voice chat, sends the
-  bridge a signed instruction ("dial this number, join this VC"), and
-  gives the caller the join link/instruction.
+- On an approved `/call`, queues a `dial` for the bridge (served over
+  `bot/api.py`, authenticated with the bridge secret) and tells the
+  caller to expect a Telegram call from the bridge account.
 - Persists: whitelist, bridge registry (bridge_id ↔ owner ↔ pairing
   secret), call log (who called what, when, duration) — SQLite is
   enough to start.
@@ -180,15 +180,23 @@ record audio.
 
 ## Data flow for one call
 
-1. Approved caller sends `/call <bridge_id> <number>` to the bot.
-2. Bot checks whitelist for (caller, bridge). Rejects if not approved.
-3. Bot creates a voice chat (or reuses an idle one), tells the bridge
-   "dial `<number>`, join voice chat `<id>`".
-4. Bridge dials on the SIM, joins the voice chat with its userbot
-   session, starts piping audio both ways.
-5. Bot tells caller "call connecting, join `<voice chat link>`".
-6. Either side hangs up → bridge ends the SIM call → bot tears down
-   the voice chat → logs duration.
+As built (private Telegram call, no group voice chat):
+
+1. Caller sends `/call <bridge> <number>`, confirms with the button.
+2. Bot checks whitelist, policy and bridge health, logs the call and
+   queues `dial` for the bridge.
+3. Bridge picks it up on its next `GET /v1/commands` (1 s poll).
+4. Bridge rings the caller from its Telegram account (`play(user_id)`),
+   waits up to 45 s. Declined or unanswered → `ended/declined`, nothing
+   is dialed.
+5. Bridge dials on the modem and polls `AT+CLCC`. On `active` it sends
+   the audio-on AT command, starts the pump and reports `answered`.
+6. Pump: each 20 ms modem chunk is upsampled 8→48 kHz and sent as two
+   10 ms frames; Telegram frames are downsampled into a 200 ms jitter
+   buffer that is drained in step with the modem.
+7. Any of: `/hangup` (bot queues `hangup`), caller hangs up on
+   Telegram, far end hangs up (`CLCC` empty), 10 min cap, or losing the
+   bot for ~10 s → both legs torn down, `ended/<result>` reported.
 
 ## Latency: what we're actually up against
 

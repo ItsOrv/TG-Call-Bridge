@@ -28,7 +28,14 @@ and real — no giant drops.
   the modem leg on real hardware (dial out, detect answer, detect
   hangup, detect NO CARRIER / busy).
 
-## Phase 3 — audio spike, then the real bridge (the hard part)
+## Phase 3 — audio spike, then the real bridge (the hard part) — **built, not tried live**
+- Done: bot ↔ bridge HTTP API, call state from `AT+CLCC`, audio pump
+  with resampling and jitter buffer, SIMCom/ALSA audio links, Telegram
+  leg on `py-tgcalls` 3 as a private call to the caller, agent runner.
+  `tools/e2e_call.py` runs a full call against an emulated modem with
+  tones both ways.
+- Left: one real call. Needs a bot token, a burner Telegram account for
+  the bridge, and a real modem — then measure latency (G1).
 - Spike first: trivial "loop mic into a voice chat" test with both
   `pytgcalls` and `TgCaller`, measure round-trip latency, pick one.
   Neither library has a track record for this specific use case
