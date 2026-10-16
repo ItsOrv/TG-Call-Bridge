@@ -73,3 +73,11 @@ class FakeVoice:
         self.peer = None
 
 
+class FakeLink:
+    def __init__(self, chunks=50):
+        self.chunks = chunks
+        self.written = 0
+        self.closed = False
+
+    def read(self, n):
+        if self.chunks <= 0:
