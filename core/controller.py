@@ -109,6 +109,14 @@ class CallController:
         return [c for c in commands if c["type"] != "dial" or self.open_call(bridge_id, c["call_id"])]
 
     def open_call(self, bridge_id: str, call_id: int):
+        row = db.get_call(self.conn, call_id)
+        if row is None or row[1] != bridge_id or row[5] is not None:
+            return None
+        return CallHandle(row[0], row[1], row[3], row[2])
+
+    def report(self, bridge_id: str, secret: str, call_id: int, event: str, result: str = "completed"):
+        self.authenticate(bridge_id, secret)
+        if event not in EVENTS:
 
     def mark_answered(self, handle: CallHandle) -> None:
         db.set_state(self.conn, handle.bridge_id, gateways.IN_CALL)
