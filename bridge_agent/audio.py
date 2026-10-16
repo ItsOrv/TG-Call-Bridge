@@ -42,3 +42,12 @@ class JitterBuffer:
 
     def pop(self, n: int) -> bytes:
         with self.lock:
+            out = bytes(self.buf[:n])
+            del self.buf[:n]
+        if len(out) < n:
+            self.underruns += 1
+            out += bytes(n - len(out))
+        return out
+
+    def __len__(self) -> int:
+        return len(self.buf)
