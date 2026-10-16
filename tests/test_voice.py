@@ -4,7 +4,7 @@ import pytest
 
 pytest.importorskip("pytgcalls")
 
-from pytgcalls.exceptions import CallDeclined
+from pytgcalls.exceptions import CallDeclined, CallDiscarded
 from pytgcalls.types import ChatUpdate, Device, Direction, StreamFrames
 from pytgcalls.types.stream.frame import Frame
 from telethon import TelegramClient
@@ -30,8 +30,12 @@ class SpyCalls:
         if self.play_error:
             raise self.play_error
 
+    record_error = None
+
     async def record(self, chat_id, stream):
         self.done.append(("record", chat_id, stream))
+        if self.record_error:
+            raise self.record_error
 
     async def send_frame(self, chat_id, device, data):
         self.done.append(("send", chat_id, device, len(data)))
@@ -108,3 +112,18 @@ def test_remote_hangup_fires_callback_and_send_is_a_noop_after():
     asyncio.run(voice.send(bytes(960)))
     assert ended == [True]
     assert [d[0] for d in calls.done] == ["send"]
+
+
+def test_caller_dropping_while_connecting_is_not_answered():
+    voice = TelegramVoice(object(), SpyCalls(play_error=CallDiscarded(42)))
+    with pytest.raises(NotAnswered):
+        asyncio.run(voice.ring(42))
+
+
+def test_record_failure_leaves_the_telegram_call():
+    calls = SpyCalls()
+    calls.record_error = RuntimeError("boom")
+    voice = TelegramVoice(object(), calls)
+    with pytest.raises(RuntimeError):
+        asyncio.run(voice.ring(42))
+    assert calls.done[-1] == ("leave", 42) and voice.peer is None
