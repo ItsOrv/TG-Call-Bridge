@@ -30,3 +30,11 @@ class TelegramVoice:
         self.client = client
         self.calls = calls or PyTgCalls(client)
         self.peer = None
+        self.on_audio = None
+        self.on_hangup = None
+        self.calls.on_update(filters.stream_frame(directions=Direction.INCOMING))(self._frames)
+        self.calls.on_update(filters.chat_update(ChatUpdate.Status.LEFT_CALL))(self._left)
+
+    @classmethod
+    def create(cls, api_id: int, api_hash: str, session: str, proxy=None):
+        return cls(TelegramClient(session, api_id, api_hash, proxy=proxy))
