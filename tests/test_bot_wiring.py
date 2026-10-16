@@ -47,3 +47,11 @@ def test_api_server_starts_and_stops(monkeypatch):
 
     async def go():
         await botmod.start_api(app)
+        try:
+            async with aiohttp.ClientSession() as s:
+                async with s.get("http://127.0.0.1:18977/healthz") as r:
+                    return r.status
+        finally:
+            await botmod.stop_api(app)
+
+    assert asyncio.run(go()) == 200
