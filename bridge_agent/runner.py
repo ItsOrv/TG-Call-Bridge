@@ -51,11 +51,10 @@ class Runner:
             except Exception as exc:
                 log.warning("poll failed: %s", exc)
                 if time.monotonic() - last_ok >= self.link_timeout:
-                if failures >= self.max_poll_failures:
                     await self._cut("failed")
                     self.agent.on_connection_lost()
                     await self._connect()
-                    failures = 0
+                    last_ok = time.monotonic()
                 await asyncio.sleep(self.poll_interval)
                 continue
             for command in commands:
@@ -95,9 +94,8 @@ class Runner:
 
     async def _place(self, call: dict) -> None:
         result = "failed"
-        bridge = None
-        pump = None
         dialed = False
+        self.bridge = self.pump = None
         try:
             try:
                 await self.voice.ring(call["caller_id"], self.ring_timeout)
@@ -107,15 +105,14 @@ class Runner:
             if self.stop_reason:
                 result = "completed"
                 return
+            dialed = True
             if not await asyncio.to_thread(self.agent.dial, call["number"]):
                 return
-            dialed = True
-            result, bridge, pump = await self._monitor(call)
+            result = await self._monitor(call)
         except Exception as exc:
             log.exception("call #%s broke: %s", call["call_id"], exc)
             result = "failed"
         finally:
-            if bridge is not None:
                 bridge.stop()
                 await pump
                 bridge.link.close()
