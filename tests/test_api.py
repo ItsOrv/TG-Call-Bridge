@@ -70,3 +70,11 @@ def test_dial_reaches_the_bridge_and_events_come_back():
         cmds = await (await client.get("/v1/commands", headers=AUTH)).json()
         await client.post("/v1/events", json={"call_id": handle.call_id, "event": "answered"}, headers=AUTH)
         state_mid = db.get_bridge(conn, "b1")[3]
+        await client.post("/v1/events", json={"call_id": handle.call_id, "event": "ended"}, headers=AUTH)
+        return cmds, state_mid
+
+    cmds, state_mid = run(ctl, scenario, notify)
+    assert cmds["commands"][0]["type"] == "dial"
+    assert state_mid == gateways.IN_CALL
+    assert seen == [(42, "answered", "completed"), (42, "ended", "completed")]
+    assert db.get_call(conn, handle.call_id)[5] is not None
