@@ -33,3 +33,11 @@ async def _errors(request, handler):
 def build(controller, notify=None) -> web.Application:
     async def heartbeat(request):
         bridge_id, secret = _creds(request)
+        state = (await request.json())["state"]
+        if state not in REPORTABLE_STATES:
+            raise ValueError(f"state {state!r} can't be reported")
+        controller.heartbeat(bridge_id, secret, state)
+        return web.json_response({"ok": True})
+
+    async def commands(request):
+        bridge_id, secret = _creds(request)
