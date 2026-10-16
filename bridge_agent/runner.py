@@ -128,6 +128,14 @@ class Runner:
         if bridge is None:
             return
         bridge.stop()
+        try:
+            await pump
+        except Exception as exc:
+            log.warning("audio pump died: %s", exc)
+        try:
+            bridge.link.close()
+        except Exception as exc:
+            log.warning("closing audio link failed: %s", exc)
         loop = asyncio.get_running_loop()
         answered = False
         bridge = pump = None
