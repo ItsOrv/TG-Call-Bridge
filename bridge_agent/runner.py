@@ -204,3 +204,12 @@ def main() -> None:
     from bridge_agent.pcm import open_link
     from bridge_agent.voice import TelegramVoice
 
+    logging.basicConfig(level=logging.INFO)
+    env = os.environ
+    bridge_id, secret = env["CALL_BRIDGE_ID"], env["CALL_BRIDGE_SECRET"]
+    rate = int(env.get("CALL_BRIDGE_AUDIO_RATE", "8000"))
+    audio_spec = env.get("CALL_BRIDGE_AUDIO", "serial:/dev/ttyUSB4")
+
+    modem = Modem(serial.Serial(env.get("CALL_BRIDGE_MODEM", "/dev/ttyUSB2"), 115200, timeout=1))
+    control = HttpControl(env["CALL_BRIDGE_URL"], bridge_id, secret)
+    agent = BridgeAgent(bridge_id, secret, modem, control, max_call_seconds=policy.MAX_CALL_SECONDS)
