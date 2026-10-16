@@ -39,3 +39,11 @@ class FakeControl:
 
     def poll(self):
         if not self.batches:
+            return []
+        batch = self.batches.pop(0)
+        if isinstance(batch, Exception):
+            raise batch
+        return batch
+
+    def event(self, call_id, event, result="completed"):
+        self.events.append((call_id, event, result))
