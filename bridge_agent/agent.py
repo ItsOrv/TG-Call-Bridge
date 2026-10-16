@@ -10,6 +10,10 @@ BACKOFF_START = 2
 BACKOFF_MAX = 60
 
 
+class NotAnswered(Exception):
+    pass
+
+
 class BridgeAgent:
     """Keeps the local SIM in a known state and reports health upstream.
 
