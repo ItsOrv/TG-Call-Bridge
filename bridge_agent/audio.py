@@ -78,3 +78,8 @@ class AudioBridge:
         return True
 
     def run(self) -> None:
+        while not self.stopped.is_set() and self.pump_once():
+            pass
+
+    def stop(self) -> None:
+        self.stopped.set()
