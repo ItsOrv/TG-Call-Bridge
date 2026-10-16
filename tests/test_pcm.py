@@ -26,3 +26,12 @@ def test_serial_gives_up_when_the_port_goes_quiet():
     link = SerialPcm(FakeSerial([b"\x01" * 10]))
     assert link.read(320) == b""
 
+
+def test_pipe_link_moves_real_bytes(tmp_path):
+    out = tmp_path / "played.raw"
+    capture = [sys.executable, "-c", "import sys; sys.stdout.buffer.write(bytes(range(256)) * 5)"]
+    playback = [sys.executable, "-c", f"import sys; open({str(out)!r}, 'wb').write(sys.stdin.buffer.read())"]
+    link = PipePcm(capture, playback)
+    first = link.read(320)
+    assert first == (bytes(range(256)) * 2)[:320]
+    assert link.read(320) and link.read(320) and link.read(320)
