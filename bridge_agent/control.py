@@ -25,3 +25,12 @@ class HttpControl:
                 "Authorization": f"Bearer {self.secret}",
                 "Content-Type": "application/json",
             },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                return json.loads(resp.read() or b"{}")
+        except urllib.error.HTTPError as exc:
+            if exc.code == 401:
+                raise Unauthorized("bridge credential rejected") from exc
+            raise
+
