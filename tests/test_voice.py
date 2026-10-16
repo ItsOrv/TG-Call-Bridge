@@ -41,9 +41,10 @@ class SpyCalls:
 
 
 def test_wraps_a_real_telethon_client_and_pytgcalls():
-    client = TelegramClient(MemorySession(), 1, "x")
-    voice = TelegramVoice(client)
-    assert voice.calls.__class__.__name__ == "PyTgCalls"
+    async def build():
+        return TelegramVoice(TelegramClient(MemorySession(), 1, "x"))
+
+    assert asyncio.run(build()).calls.__class__.__name__ == "PyTgCalls"
 
 
 def test_ring_plays_external_mono_48k_and_records():
