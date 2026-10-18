@@ -172,3 +172,12 @@ def test_report_cannot_touch_another_bridges_call():
     handle = ctl.start_call(req())
     assert ctl.report("b2", "t", handle.call_id, "ended", "failed") is None
     assert db.get_call(conn, handle.call_id)[5] is None
+
+
+def test_no_answer_does_not_count_toward_quarantine():
+    conn, ctl = setup_bridge()
+    for _ in range(gateways.FAILURE_QUARANTINE_THRESHOLD):
+        ctl.end_call(ctl.start_call(req()), "no_answer")
+        db.record_heartbeat(conn, "b1", gateways.IDLE)
+    assert db.get_bridge(conn, "b1")[3] == gateways.IDLE
+    assert db.get_bridge(conn, "b1")[5] == 0
