@@ -155,3 +155,11 @@ def test_report_answered_then_ended():
     assert db.get_bridge(conn, "b1")[3] == gateways.IN_CALL
     ctl.report("b1", "s", handle.call_id, "ended")
     assert db.get_call(conn, handle.call_id)[5] is not None
+    assert db.get_bridge(conn, "b1")[3] == gateways.IDLE
+
+
+def test_report_on_finished_call_is_ignored():
+    conn, ctl = setup_bridge()
+    db.rotate_secret(conn, "b1", pairing.hash_secret("s"))
+    handle = ctl.start_call(req())
+    ctl.hangup("b1")
