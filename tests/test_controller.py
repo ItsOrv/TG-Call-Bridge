@@ -181,3 +181,11 @@ def test_no_answer_does_not_count_toward_quarantine():
         db.record_heartbeat(conn, "b1", gateways.IDLE)
     assert db.get_bridge(conn, "b1")[3] == gateways.IDLE
     assert db.get_bridge(conn, "b1")[5] == 0
+
+
+def test_kill_tells_the_bridge_to_hang_up():
+    conn, ctl = setup_bridge()
+    db.rotate_secret(conn, "b1", pairing.hash_secret("s"))
+    ctl.start_call(req())
+    ctl.kill("b1")
+    assert ctl.take_commands("b1", "s") == [{"type": "hangup"}]
