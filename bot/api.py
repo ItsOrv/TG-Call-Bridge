@@ -50,3 +50,12 @@ def build(controller, notify=None) -> web.Application:
         if result not in RESULTS:
             raise ValueError(f"unknown result {result!r}")
         handle = controller.report(bridge_id, secret, int(body["call_id"]), body["event"], result)
+        if handle is not None and notify is not None:
+            await notify(handle, body["event"], result)
+        return web.json_response({"ok": True, "known": handle is not None})
+
+    async def health(request):
+        return web.json_response({"ok": True})
+
+    app = web.Application(middlewares=[_errors], client_max_size=4096)
+    app.router.add_post("/v1/heartbeat", heartbeat)
