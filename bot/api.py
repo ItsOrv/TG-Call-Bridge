@@ -59,3 +59,7 @@ def build(controller, notify=None) -> web.Application:
 
     app = web.Application(middlewares=[_errors], client_max_size=4096)
     app.router.add_post("/v1/heartbeat", heartbeat)
+    app.router.add_get("/v1/commands", commands)
+    app.router.add_post("/v1/events", event)
+    app.router.add_get("/healthz", health)
+    return app
