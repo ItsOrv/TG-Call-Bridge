@@ -44,3 +44,12 @@ def test_wrong_secret_is_401():
         c = await client.get("/v1/commands")
         return a.status, b.status, c.status
 
+    assert run(ctl, scenario) == (401, 401, 401)
+
+
+def test_bridge_cannot_report_quarantined():
+    _, ctl = setup()
+
+    async def scenario(client):
+        resp = await client.post("/v1/heartbeat", json={"state": "quarantined"}, headers=AUTH)
+        return resp.status
