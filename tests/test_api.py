@@ -18,3 +18,12 @@ def setup():
 
 def run(controller, scenario, notify=None):
     async def go():
+        async with TestClient(TestServer(api.build(controller, notify))) as client:
+            return await scenario(client)
+    return asyncio.run(go())
+
+
+def test_heartbeat_marks_bridge_idle():
+    conn, ctl = setup()
+
+    async def scenario(client):
