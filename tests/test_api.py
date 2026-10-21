@@ -35,3 +35,12 @@ def test_heartbeat_marks_bridge_idle():
 
 
 def test_wrong_secret_is_401():
+    _, ctl = setup()
+
+    async def scenario(client):
+        bad = {"X-Bridge-Id": "b1", "Authorization": "Bearer nope"}
+        a = await client.post("/v1/heartbeat", json={"state": "idle"}, headers=bad)
+        b = await client.get("/v1/commands", headers=bad)
+        c = await client.get("/v1/commands")
+        return a.status, b.status, c.status
+
