@@ -53,3 +53,11 @@ def test_bridge_cannot_report_quarantined():
     async def scenario(client):
         resp = await client.post("/v1/heartbeat", json={"state": "quarantined"}, headers=AUTH)
         return resp.status
+
+    assert run(ctl, scenario) == 400
+
+
+def test_dial_reaches_the_bridge_and_events_come_back():
+    conn, ctl = setup()
+    db.record_heartbeat(conn, "b1", gateways.IDLE)
+    handle = ctl.start_call(CallRequest("b1", 42, "+989121234567"))
