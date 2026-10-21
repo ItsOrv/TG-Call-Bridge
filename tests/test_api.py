@@ -27,3 +27,11 @@ def test_heartbeat_marks_bridge_idle():
     conn, ctl = setup()
 
     async def scenario(client):
+        resp = await client.post("/v1/heartbeat", json={"state": "idle"}, headers=AUTH)
+        return resp.status
+
+    assert run(ctl, scenario) == 200
+    assert db.get_bridge(conn, "b1")[3] == gateways.IDLE
+
+
+def test_wrong_secret_is_401():
