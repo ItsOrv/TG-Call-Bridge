@@ -87,3 +87,11 @@ def test_unknown_result_is_rejected():
 
     async def scenario(client):
         resp = await client.post(
+            "/v1/events",
+            json={"call_id": handle.call_id, "event": "ended", "result": "whatever"},
+            headers=AUTH,
+        )
+        return resp.status
+
+    assert run(ctl, scenario) == 400
+    assert db.get_call(conn, handle.call_id)[5] is None
