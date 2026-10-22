@@ -61,3 +61,12 @@ def test_dial_reaches_the_bridge_and_events_come_back():
     conn, ctl = setup()
     db.record_heartbeat(conn, "b1", gateways.IDLE)
     handle = ctl.start_call(CallRequest("b1", 42, "+989121234567"))
+    seen = []
+
+    async def notify(h, event, result):
+        seen.append((h.caller_id, event, result))
+
+    async def scenario(client):
+        cmds = await (await client.get("/v1/commands", headers=AUTH)).json()
+        await client.post("/v1/events", json={"call_id": handle.call_id, "event": "answered"}, headers=AUTH)
+        state_mid = db.get_bridge(conn, "b1")[3]
