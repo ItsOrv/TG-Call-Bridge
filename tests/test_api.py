@@ -78,3 +78,12 @@ def test_dial_reaches_the_bridge_and_events_come_back():
     assert state_mid == gateways.IN_CALL
     assert seen == [(42, "answered", "completed"), (42, "ended", "completed")]
     assert db.get_call(conn, handle.call_id)[5] is not None
+
+
+def test_unknown_result_is_rejected():
+    conn, ctl = setup()
+    db.record_heartbeat(conn, "b1", gateways.IDLE)
+    handle = ctl.start_call(CallRequest("b1", 42, "+989121234567"))
+
+    async def scenario(client):
+        resp = await client.post(
