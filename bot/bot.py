@@ -26,6 +26,11 @@ EVENT_TEXT = {
     ("answered", "completed"): "call #{id} to {number} — answered, you're connected",
     ("ended", "completed"): "call #{id} to {number} — ended",
     ("ended", "no_answer"): "call #{id} to {number} — no answer",
+    ("ended", "busy"): "call #{id} to {number} — line busy",
+    ("ended", "declined"): "call #{id} — you didn't pick up the Telegram call, nothing was dialed",
+    ("ended", "timeout"): "call #{id} to {number} — hit the time limit, hung up",
+    ("ended", "failed"): "call #{id} to {number} — failed on the bridge",
+}
 
 PRIVACY_NOTICE = (
     "Before you call: audio leaves Telegram's encryption at the bridge device and "
@@ -244,9 +249,9 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     log.info("call #%s: %s -> %s via %s", handle.call_id, query.from_user.id, number, bridge_id)
     await query.edit_message_text(
-        f"call #{handle.call_id} — dialing {number} through '{bridge_id}'.\n"
-        f"/hangup {bridge_id} to stop.\n\n"
-        f"(audio bridge is not wired up yet — see docs/plan.md)"
+        f"call #{handle.call_id} — the bridge account will ring you on Telegram now. "
+        f"Pick up, then it dials {number}.\n"
+        f"/hangup {bridge_id} to stop."
     )
 
 
@@ -262,7 +267,7 @@ async def cmd_hangup(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         await update.message.reply_text("no such bridge, or you can't use it")
         return
 
-    open_calls = db.open_calls(conn, bridge_id)
+    if not context.bot_data["controller"].hangup(bridge_id):
     if not open_calls:
         await update.message.reply_text("no call in progress")
         return
