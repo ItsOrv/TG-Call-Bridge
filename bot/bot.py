@@ -304,6 +304,9 @@ def build_app(token: str) -> Application:
         Application.builder()
         .token(token)
         .post_init(start_api)
+        .post_shutdown(stop_api)
+        .build()
+    )
     conn = db.connect(DB_PATH)
     app.bot_data["db"] = conn
     app.bot_data["controller"] = CallController(conn)
