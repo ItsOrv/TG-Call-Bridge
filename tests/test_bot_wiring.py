@@ -38,3 +38,12 @@ def test_notify_failure_does_not_raise():
     app = FakeApp()
     app.bot = Broken()
     asyncio.run(botmod.notifier(app)(CallHandle(1, "b1", "+98912", 42), "ended", "completed"))
+
+
+def test_api_server_starts_and_stops(monkeypatch):
+    monkeypatch.setattr(botmod, "API_HOST", "127.0.0.1")
+    monkeypatch.setattr(botmod, "API_PORT", 18977)
+    app = FakeApp()
+
+    async def go():
+        await botmod.start_api(app)
