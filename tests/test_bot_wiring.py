@@ -30,3 +30,11 @@ def test_caller_is_told_about_each_event():
     assert "didn't pick up" in app.bot.sent[1][1]
 
 
+def test_notify_failure_does_not_raise():
+    class Broken(FakeBot):
+        async def send_message(self, chat_id, text):
+            raise RuntimeError("blocked by user")
+
+    app = FakeApp()
+    app.bot = Broken()
+    asyncio.run(botmod.notifier(app)(CallHandle(1, "b1", "+98912", 42), "ended", "completed"))
