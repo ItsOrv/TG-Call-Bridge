@@ -16,3 +16,12 @@ class HttpControl:
 
     def _request(self, method: str, path: str, body: dict | None = None) -> dict:
         data = json.dumps(body).encode() if body is not None else None
+        req = urllib.request.Request(
+            self.base_url + path,
+            data=data,
+            method=method,
+            headers={
+                "X-Bridge-Id": self.bridge_id,
+                "Authorization": f"Bearer {self.secret}",
+                "Content-Type": "application/json",
+            },
