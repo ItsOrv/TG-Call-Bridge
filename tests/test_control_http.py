@@ -33,3 +33,12 @@ def server():
         asyncio.set_event_loop(loop)
         loop.run_until_complete(start())
         loop.run_forever()
+
+    t = threading.Thread(target=serve, daemon=True)
+    t.start()
+    ready.wait(5)
+
+    def call(fn):
+        return asyncio.run_coroutine_threadsafe(_sync(fn), loop).result(5)
+
+    yield box["conn"], box["ctl"], f"http://127.0.0.1:{box['port']}", call
