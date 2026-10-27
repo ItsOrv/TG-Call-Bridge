@@ -25,3 +25,11 @@ def server():
         await runner.setup()
         site = web.TCPSite(runner, "127.0.0.1", 0)
         await site.start()
+        box["runner"] = runner
+        box["port"] = site._server.sockets[0].getsockname()[1]
+        ready.set()
+
+    def serve():
+        asyncio.set_event_loop(loop)
+        loop.run_until_complete(start())
+        loop.run_forever()
