@@ -42,3 +42,12 @@ def server():
         return asyncio.run_coroutine_threadsafe(_sync(fn), loop).result(5)
 
     yield box["conn"], box["ctl"], f"http://127.0.0.1:{box['port']}", call
+    asyncio.run_coroutine_threadsafe(box["runner"].cleanup(), loop).result(5)
+    loop.call_soon_threadsafe(loop.stop)
+    t.join(5)
+
+
+async def _sync(fn):
+    return fn()
+
+
