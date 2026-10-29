@@ -16,3 +16,12 @@ def resample(pcm: bytes, src: int, dst: int) -> bytes:
         return pcm
     x = np.frombuffer(pcm[: len(pcm) // 2 * 2], dtype="<i2").astype(np.float32)
     if dst < src:
+        k = max(1, round(src / dst))
+        x = np.convolve(x, np.ones(k, dtype=np.float32) / k, mode="same")
+    n_out = round(len(x) * dst / src)
+    y = np.interp(np.arange(n_out) * (src / dst), np.arange(len(x)), x)
+    return np.clip(np.round(y), -32768, 32767).astype("<i2").tobytes()
+
+
+class JitterBuffer:
+    def __init__(self, max_bytes: int):
