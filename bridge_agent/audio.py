@@ -34,3 +34,11 @@ class JitterBuffer:
     def push(self, data: bytes) -> None:
         with self.lock:
             self.buf += data
+            over = len(self.buf) - self.max_bytes
+            if over > 0:
+                over += over % SAMPLE_BYTES
+                del self.buf[:over]
+                self.dropped += over
+
+    def pop(self, n: int) -> bytes:
+        with self.lock:
