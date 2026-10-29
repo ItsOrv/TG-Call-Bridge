@@ -25,3 +25,12 @@ def resample(pcm: bytes, src: int, dst: int) -> bytes:
 
 class JitterBuffer:
     def __init__(self, max_bytes: int):
+        self.max_bytes = max_bytes
+        self.buf = bytearray()
+        self.lock = threading.Lock()
+        self.underruns = 0
+        self.dropped = 0
+
+    def push(self, data: bytes) -> None:
+        with self.lock:
+            self.buf += data
