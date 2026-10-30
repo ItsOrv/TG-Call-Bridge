@@ -69,3 +69,12 @@ class AudioBridge:
 
     def pump_once(self) -> bool:
         chunk = self.link.read(self.chunk)
+        if not chunk:
+            return False
+        up = resample(chunk, self.modem_rate, TELEGRAM_RATE)
+        for i in range(0, len(up) - self.up_frame + 1, self.up_frame):
+            self.send_up(up[i:i + self.up_frame])
+        self.link.write(self.down.pop(len(chunk)))
+        return True
+
+    def run(self) -> None:
