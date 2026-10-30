@@ -60,3 +60,12 @@ class AudioBridge:
         self.send_up = send_up
         self.modem_rate = modem_rate
         self.chunk = frame_bytes(modem_rate, chunk_ms)
+        self.up_frame = frame_bytes(TELEGRAM_RATE, TELEGRAM_FRAME_MS)
+        self.down = JitterBuffer(frame_bytes(modem_rate, max_buffer_ms))
+        self.stopped = threading.Event()
+
+    def from_telegram(self, pcm: bytes) -> None:
+        self.down.push(resample(pcm, TELEGRAM_RATE, self.modem_rate))
+
+    def pump_once(self) -> bool:
+        chunk = self.link.read(self.chunk)
