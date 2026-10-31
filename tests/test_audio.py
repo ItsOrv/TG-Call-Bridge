@@ -44,3 +44,12 @@ def test_jitter_buffer_pads_on_underrun_and_drops_oldest():
     jb.push(b"\x01\x00\x02\x00")
     assert jb.pop(8) == b"\x01\x00\x02\x00" + bytes(4)
     assert jb.underruns == 1
+    jb.push(bytes(range(12)))
+    assert len(jb) == 8
+    assert jb.dropped == 4
+    assert jb.pop(8) == bytes(range(4, 12))
+
+
+class FakeLink:
+    def __init__(self, chunks):
+        self.chunks = list(chunks)
