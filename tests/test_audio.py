@@ -53,3 +53,12 @@ def test_jitter_buffer_pads_on_underrun_and_drops_oldest():
 class FakeLink:
     def __init__(self, chunks):
         self.chunks = list(chunks)
+        self.written = []
+
+    def read(self, n):
+        return self.chunks.pop(0) if self.chunks else b""
+
+    def write(self, data):
+        self.written.append(data)
+
+
