@@ -71,3 +71,11 @@ def test_pump_sends_two_10ms_frames_per_20ms_chunk_and_writes_back():
     assert len(sent) == 6
     assert all(len(f) == frame_bytes(48000, 10) == 960 for f in sent)
     assert [len(w) for w in link.written] == [320, 320, 320]
+    assert any(link.written[0]) and not any(link.written[2])
+
+
+def test_downlink_latency_is_capped():
+    bridge = AudioBridge(FakeLink([]), lambda f: None, max_buffer_ms=200)
+    for _ in range(100):
+        bridge.from_telegram(tone(440, 48000, 10))
+    assert len(bridge.down) <= frame_bytes(8000, 200)
