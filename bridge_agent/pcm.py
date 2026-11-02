@@ -16,3 +16,12 @@ class SerialPcm:
                 continue
             out += got
         return bytes(out) if len(out) == n else b""
+
+    def write(self, data: bytes) -> None:
+        self.port.write(data)
+
+    def close(self) -> None:
+        self.port.close()
+
+
+class PipePcm:
