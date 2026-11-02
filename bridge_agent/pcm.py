@@ -34,3 +34,12 @@ class PipePcm:
         return data if data and len(data) == n else b""
 
     def write(self, data: bytes) -> None:
+        try:
+            self.playback.stdin.write(data)
+            self.playback.stdin.flush()
+        except BrokenPipeError:
+            pass
+
+    def close(self) -> None:
+        for proc in (self.capture, self.playback):
+            proc.kill()
