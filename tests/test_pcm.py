@@ -35,3 +35,12 @@ def test_pipe_link_moves_real_bytes(tmp_path):
     first = link.read(320)
     assert first == (bytes(range(256)) * 2)[:320]
     assert link.read(320) and link.read(320) and link.read(320)
+    assert link.read(320) == b""
+    link.write(b"\x05" * 640)
+    link.playback.stdin.close()
+    link.playback.wait(5)
+    assert out.read_bytes() == b"\x05" * 640
+    link.close()
+
+
+def test_alsa_commands_are_raw_mono_s16():
