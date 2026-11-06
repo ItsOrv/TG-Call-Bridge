@@ -55,3 +55,12 @@ class TelegramVoice:
             raise NotAnswered(type(exc).__name__) from exc
         await self.calls.record(user_id, RecordStream(audio=True, audio_parameters=params))
         self.peer = user_id
+
+    async def send(self, frame: bytes) -> None:
+        if self.peer is not None:
+            await self.calls.send_frame(self.peer, Device.MICROPHONE, frame)
+
+    async def hangup(self) -> None:
+        peer, self.peer = self.peer, None
+        if peer is not None:
+            try:
