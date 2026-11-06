@@ -64,3 +64,11 @@ class TelegramVoice:
         peer, self.peer = self.peer, None
         if peer is not None:
             try:
+                await self.calls.leave_call(peer)
+            except Exception as exc:
+                log.warning("leave_call failed: %s", exc)
+
+    async def _frames(self, _, update) -> None:
+        if update.chat_id != self.peer or update.device not in AUDIO_DEVICES or not self.on_audio:
+            return
+        for frame in update.frames:
