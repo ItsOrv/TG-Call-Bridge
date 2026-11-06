@@ -72,3 +72,11 @@ class TelegramVoice:
         if update.chat_id != self.peer or update.device not in AUDIO_DEVICES or not self.on_audio:
             return
         for frame in update.frames:
+            self.on_audio(frame.frame)
+
+    async def _left(self, _, update) -> None:
+        if update.chat_id != self.peer:
+            return
+        self.peer = None
+        if self.on_hangup:
+            await self.on_hangup()
