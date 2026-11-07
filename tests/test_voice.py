@@ -32,3 +32,11 @@ class SpyCalls:
 
     async def record(self, chat_id, stream):
         self.done.append(("record", chat_id, stream))
+
+    async def send_frame(self, chat_id, device, data):
+        self.done.append(("send", chat_id, device, len(data)))
+
+    async def leave_call(self, chat_id):
+        self.done.append(("leave", chat_id))
+
+
