@@ -24,3 +24,11 @@ class SpyCalls:
             self.handlers.append((flt, fn))
             return fn
         return deco
+
+    async def play(self, chat_id, stream, config):
+        self.done.append(("play", chat_id, stream, config.timeout))
+        if self.play_error:
+            raise self.play_error
+
+    async def record(self, chat_id, stream):
+        self.done.append(("record", chat_id, stream))
