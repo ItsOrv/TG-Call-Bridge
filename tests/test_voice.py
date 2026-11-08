@@ -74,3 +74,11 @@ def test_incoming_frames_reach_the_bridge_only_from_our_peer():
     voice.peer = 42
     frames_handler = calls.handlers[0][1]
     info = Frame.Info()
+    asyncio.run(frames_handler(None, StreamFrames(42, Direction.INCOMING, Device.MICROPHONE, [Frame(1, b"ab", info)])))
+    asyncio.run(frames_handler(None, StreamFrames(99, Direction.INCOMING, Device.MICROPHONE, [Frame(1, b"zz", info)])))
+    asyncio.run(frames_handler(None, StreamFrames(42, Direction.INCOMING, Device.CAMERA, [Frame(1, b"vv", info)])))
+    assert got == [b"ab"]
+
+
+def test_filters_match_real_updates():
+    calls = SpyCalls()
