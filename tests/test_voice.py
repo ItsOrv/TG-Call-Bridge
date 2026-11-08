@@ -49,3 +49,11 @@ def test_wraps_a_real_telethon_client_and_pytgcalls():
 def test_ring_plays_external_mono_48k_and_records():
     calls = SpyCalls()
     voice = TelegramVoice(object(), calls)
+    asyncio.run(voice.ring(42, timeout=30))
+    play, record = calls.done
+    assert play[0] == "play" and play[1] == 42 and play[3] == 30
+    mic = play[2].microphone
+    assert (mic.parameters.bitrate, mic.parameters.channels) == (48000, 1)
+    assert play[2].camera is None
+    assert record[0] == "record" and record[2].microphone.parameters.channels == 1
+    assert voice.peer == 42
