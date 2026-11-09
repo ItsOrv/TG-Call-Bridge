@@ -91,3 +91,11 @@ def test_filters_match_real_updates():
     assert asyncio.run(left_filter(None, ChatUpdate(42, ChatUpdate.Status.DISCARDED_CALL)))
     assert not asyncio.run(left_filter(None, ChatUpdate(42, ChatUpdate.Status.INCOMING_CALL)))
 
+
+def test_remote_hangup_fires_callback_and_send_is_a_noop_after():
+    calls = SpyCalls()
+    voice = TelegramVoice(object(), calls)
+    ended = []
+
+    async def on_hangup():
+        ended.append(True)
