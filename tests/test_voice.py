@@ -82,3 +82,12 @@ def test_incoming_frames_reach_the_bridge_only_from_our_peer():
 
 def test_filters_match_real_updates():
     calls = SpyCalls()
+    TelegramVoice(object(), calls)
+    frame_filter, left_filter = calls.handlers[0][0], calls.handlers[1][0]
+    incoming = StreamFrames(42, Direction.INCOMING, Device.MICROPHONE, [])
+    outgoing = StreamFrames(42, Direction.OUTGOING, Device.MICROPHONE, [])
+    assert asyncio.run(frame_filter(None, incoming))
+    assert not asyncio.run(frame_filter(None, outgoing))
+    assert asyncio.run(left_filter(None, ChatUpdate(42, ChatUpdate.Status.DISCARDED_CALL)))
+    assert not asyncio.run(left_filter(None, ChatUpdate(42, ChatUpdate.Status.INCOMING_CALL)))
+
