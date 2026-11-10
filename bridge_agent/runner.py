@@ -28,3 +28,11 @@ class Runner:
         self.answer_timeout = answer_timeout
         self.max_poll_failures = max_poll_failures
         self.modem_rate = modem_rate
+        self.call = None
+        self.call_task = None
+        self.stop_reason = None
+        self.stopped = asyncio.Event()
+        voice.on_hangup = self._remote_hangup
+
+    async def run(self) -> None:
+        await self._connect()
