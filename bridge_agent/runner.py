@@ -78,3 +78,12 @@ class Runner:
             self.stop_reason = self.stop_reason or "completed"
         elif command["type"] == "dial":
             if self.call is not None:
+                await self._report(command["call_id"], "ended", "busy")
+                return
+            self.call = command
+            self.stop_reason = None
+            self.call_task = asyncio.create_task(self._place(command))
+
+    async def _remote_hangup(self) -> None:
+        self.stop_reason = self.stop_reason or "completed"
+
