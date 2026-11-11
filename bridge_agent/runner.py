@@ -70,3 +70,11 @@ class Runner:
             await asyncio.sleep(self.poll_interval)
 
     async def _connect(self) -> None:
+        while not await asyncio.to_thread(self.agent.connect):
+            await asyncio.sleep(self.agent.next_backoff())
+
+    async def _handle(self, command: dict) -> None:
+        if command["type"] == "hangup":
+            self.stop_reason = self.stop_reason or "completed"
+        elif command["type"] == "dial":
+            if self.call is not None:
