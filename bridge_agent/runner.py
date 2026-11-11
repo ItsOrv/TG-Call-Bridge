@@ -53,3 +53,12 @@ class Runner:
                 if failures >= self.max_poll_failures:
                     await self._cut("failed")
                     self.agent.on_connection_lost()
+                    await self._connect()
+                    failures = 0
+                await asyncio.sleep(self.poll_interval)
+                continue
+            for command in commands:
+                await self._handle(command)
+            if time.monotonic() - last_beat >= self.heartbeat_interval:
+                last_beat = time.monotonic()
+                try:
