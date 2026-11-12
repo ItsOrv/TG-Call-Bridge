@@ -95,3 +95,12 @@ class Runner:
     async def _place(self, call: dict) -> None:
         result = "failed"
         bridge = None
+        pump = None
+        dialed = False
+        try:
+            try:
+                await self.voice.ring(call["caller_id"], self.ring_timeout)
+            except NotAnswered:
+                result = "declined"
+                return
+            if self.stop_reason:
