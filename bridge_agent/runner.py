@@ -146,3 +146,11 @@ class Runner:
                 answered = True
                 for cmd in self.audio_on:
                     await asyncio.to_thread(self._at, cmd)
+                bridge = AudioBridge(
+                    self.open_audio(),
+                    lambda f: asyncio.run_coroutine_threadsafe(self.voice.send(f), loop),
+                    modem_rate=self.modem_rate,
+                )
+                self.voice.on_audio = bridge.from_telegram
+                pump = asyncio.create_task(asyncio.to_thread(bridge.run))
+                await self._report(call["call_id"], "answered")
