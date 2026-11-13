@@ -137,3 +137,12 @@ class Runner:
                 return "failed", bridge, pump
             if self.stop_reason:
                 return ("completed" if answered else "no_answer"), bridge, pump
+            if self.agent.call_expired():
+                return "timeout", bridge, pump
+            state = await asyncio.to_thread(self.agent.modem.call_state)
+            if state is None:
+                return ("completed" if answered else "no_answer"), bridge, pump
+            if state == "active" and not answered:
+                answered = True
+                for cmd in self.audio_on:
+                    await asyncio.to_thread(self._at, cmd)
