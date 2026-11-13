@@ -129,3 +129,11 @@ class Runner:
 
     async def _monitor(self, call: dict):
         loop = asyncio.get_running_loop()
+        answered = False
+        bridge = pump = None
+        started = time.monotonic()
+        while True:
+            if self.stop_reason == "failed":
+                return "failed", bridge, pump
+            if self.stop_reason:
+                return ("completed" if answered else "no_answer"), bridge, pump
