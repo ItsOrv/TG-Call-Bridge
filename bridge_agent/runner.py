@@ -196,3 +196,11 @@ def _split(value: str) -> list[str]:
 def main() -> None:
     import serial
     from telethon import TelegramClient
+
+    from bot import policy
+    from bridge_agent.agent import BridgeAgent
+    from bridge_agent.control import HttpControl
+    from bridge_agent.modem import Modem
+    from bridge_agent.pcm import open_link
+    from bridge_agent.voice import TelegramVoice
+
