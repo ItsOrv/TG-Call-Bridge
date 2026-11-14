@@ -179,3 +179,12 @@ def parse_proxy(url: str | None) -> dict:
         proxy = {"proxy_type": u.scheme, "addr": u.hostname, "port": u.port, "rdns": True}
         if u.username:
             proxy.update(username=u.username, password=u.password)
+        return {"proxy": proxy}
+    if u.scheme == "mtproto":
+        from telethon import connection
+        return {
+            "connection": connection.ConnectionTcpMTProxyRandomizedIntermediate,
+            "proxy": (u.hostname, u.port, u.username),
+        }
+    raise ValueError(f"unsupported proxy {url!r}, want socks5://host:port or mtproto://secret@host:port")
+
