@@ -230,3 +230,7 @@ def main() -> None:
         await runner.run()
 
     asyncio.run(go())
+
+
+if __name__ == "__main__":
+    main()
