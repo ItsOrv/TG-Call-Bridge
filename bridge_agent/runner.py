@@ -221,3 +221,12 @@ def main() -> None:
         )
         voice = TelegramVoice(client)
         runner = Runner(
+            agent, control, voice, lambda: open_link(audio_spec, rate),
+            audio_on=_split(env.get("CALL_BRIDGE_AUDIO_ON", "AT+CPCMREG=1")),
+            audio_off=_split(env.get("CALL_BRIDGE_AUDIO_OFF", "AT+CPCMREG=0")),
+            modem_rate=rate,
+        )
+        await voice.start()
+        await runner.run()
+
+    asyncio.run(go())
