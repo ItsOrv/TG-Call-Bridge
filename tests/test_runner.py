@@ -31,3 +31,11 @@ class ScriptedModem:
 class FakeControl:
     def __init__(self, batches):
         self.batches = list(batches)
+        self.events = []
+        self.beats = []
+
+    def heartbeat(self, bridge_id, secret, state):
+        self.beats.append(state)
+
+    def poll(self):
+        if not self.batches:
