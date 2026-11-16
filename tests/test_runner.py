@@ -14,3 +14,11 @@ class ScriptedModem:
 
     def ping(self):
         return True
+
+    def dial(self, number):
+        self.commands.append(f"ATD{number};")
+
+    def hangup(self):
+        self.hangups += 1
+
+    def command(self, cmd):
