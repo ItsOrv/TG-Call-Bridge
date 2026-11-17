@@ -47,3 +47,12 @@ class FakeControl:
 
     def event(self, call_id, event, result="completed"):
         self.events.append((call_id, event, result))
+
+
+class FakeVoice:
+    def __init__(self, answer=True):
+        self.answer = answer
+        self.sent = []
+        self.rang = []
+        self.hung = 0
+        self.on_audio = None
