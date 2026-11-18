@@ -81,3 +81,11 @@ class FakeLink:
 
     def read(self, n):
         if self.chunks <= 0:
+            import time
+            time.sleep(0.01)
+            return bytes(n) if not self.closed else b""
+        self.chunks -= 1
+        return bytes(n)
+
+    def write(self, data):
+        self.written += len(data)
