@@ -106,3 +106,12 @@ def make(states, batches, voice=None, link=None, **kw):
     runner = Runner(agent, control, voice, lambda: link, audio_on=["AT+CPCMREG=1"],
                     audio_off=["AT+CPCMREG=0"], poll_interval=0.01, monitor_interval=0.01,
                     heartbeat_interval=0.05, **kw)
+    return runner, agent, modem, control, voice, link
+
+
+async def drive(runner, until, limit=3.0):
+    task = asyncio.create_task(runner.run())
+    deadline = asyncio.get_running_loop().time() + limit
+    while not until() and asyncio.get_running_loop().time() < deadline:
+        await asyncio.sleep(0.01)
+    runner.stopped.set()
