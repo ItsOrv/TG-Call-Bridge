@@ -98,3 +98,11 @@ DIAL = {"type": "dial", "call_id": 7, "number": "+989121234567", "caller_id": 42
 
 
 def make(states, batches, voice=None, link=None, **kw):
+    modem = ScriptedModem(states)
+    control = FakeControl(batches)
+    agent = BridgeAgent("b1", "s", modem, control)
+    voice = voice or FakeVoice()
+    link = link or FakeLink()
+    runner = Runner(agent, control, voice, lambda: link, audio_on=["AT+CPCMREG=1"],
+                    audio_off=["AT+CPCMREG=0"], poll_interval=0.01, monitor_interval=0.01,
+                    heartbeat_interval=0.05, **kw)
