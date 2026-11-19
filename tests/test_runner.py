@@ -148,3 +148,12 @@ def test_far_end_never_answers():
     assert control.events == [(7, "ended", "no_answer")]
     assert modem.hangups == 1
     assert not link.written
+
+
+def test_hangup_from_bot_ends_a_live_call():
+    runner, _, modem, control, _, _ = make(["active"], [[DIAL]] + [[]] * 20 + [[{"type": "hangup"}]])
+    asyncio.run(drive(runner, lambda: any(e[1] == "ended" for e in control.events)))
+    assert control.events == [(7, "answered", "completed"), (7, "ended", "completed")]
+    assert modem.hangups == 1
+
+
