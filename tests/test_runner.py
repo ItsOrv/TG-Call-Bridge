@@ -140,3 +140,11 @@ def test_caller_declines_nothing_is_dialed():
     asyncio.run(drive(runner, lambda: control.events))
     assert control.events == [(7, "ended", "declined")]
     assert modem.commands == []
+
+
+def test_far_end_never_answers():
+    runner, _, modem, control, _, link = make(["alerting"], [[DIAL]], answer_timeout=0.1)
+    asyncio.run(drive(runner, lambda: control.events))
+    assert control.events == [(7, "ended", "no_answer")]
+    assert modem.hangups == 1
+    assert not link.written
