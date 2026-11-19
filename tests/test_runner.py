@@ -115,3 +115,11 @@ async def drive(runner, until, limit=3.0):
     while not until() and asyncio.get_running_loop().time() < deadline:
         await asyncio.sleep(0.01)
     runner.stopped.set()
+    if runner.call_task:
+        await runner.call_task
+    await task
+
+
+def test_full_call_rings_caller_dials_bridges_audio_and_reports():
+    states = ["dialing", "alerting"] + ["active"] * 30 + [None]
+    runner, agent, modem, control, voice, link = make(states, [[DIAL]])
