@@ -165,3 +165,11 @@ def test_caller_hanging_up_on_telegram_ends_the_sim_call():
         task = asyncio.create_task(drive(runner, lambda: any(e[1] == "ended" for e in control.events)))
         while not control.events:
             await asyncio.sleep(0.01)
+        await voice.on_hangup()
+        await task
+
+    asyncio.run(go())
+    assert control.events[-1] == (7, "ended", "completed")
+    assert modem.hangups == 1
+
+
