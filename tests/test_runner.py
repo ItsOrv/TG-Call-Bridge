@@ -199,3 +199,11 @@ def test_unpaired_bridge_cuts_the_call_and_stops():
 def test_losing_the_control_plane_hangs_up_and_reconnects():
     batches = [[DIAL]] + [[]] * 10 + [OSError("down")] * 3
     runner, agent, modem, control, _, _ = make(["active"], batches, max_poll_failures=3)
+    asyncio.run(drive(runner, lambda: modem.hangups == 1 and control.events[-1][1] == "ended"))
+    assert modem.hangups == 1
+    assert control.events[-1] == (7, "ended", "failed")
+
+
+def test_parse_proxy():
+    assert parse_proxy(None) == {}
+    socks = parse_proxy("socks5://u:p@127.0.0.1:1080")["proxy"]
