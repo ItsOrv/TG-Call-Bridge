@@ -18,3 +18,11 @@ from bridge_agent.control import HttpControl
 from bridge_agent.modem import Modem
 from bridge_agent.pcm import PipePcm
 from bridge_agent.runner import Runner
+from core.controller import CallController, CallRequest
+from pairing import pairing
+
+SIM_TONE = 1000
+CALLER_TONE = 440
+
+
+class EmulatedModem(threading.Thread):
