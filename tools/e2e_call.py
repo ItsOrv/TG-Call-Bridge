@@ -35,3 +35,11 @@ class EmulatedModem(threading.Thread):
         self.in_call = False
         self.log = []
 
+    def run(self):
+        buf = b""
+        while True:
+            try:
+                buf += os.read(self.master, 256)
+            except OSError:
+                return
+            while b"\r" in buf:
