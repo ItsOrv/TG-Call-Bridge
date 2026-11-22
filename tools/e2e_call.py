@@ -26,3 +26,12 @@ CALLER_TONE = 440
 
 
 class EmulatedModem(threading.Thread):
+    def __init__(self, ring_polls=3, active_polls=60):
+        super().__init__(daemon=True)
+        self.master, slave = os.openpty()
+        self.path = os.ttyname(slave)
+        self.ring_polls = ring_polls
+        self.active_polls = active_polls
+        self.in_call = False
+        self.log = []
+
