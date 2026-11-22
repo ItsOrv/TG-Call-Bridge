@@ -9,3 +9,12 @@ import time
 import numpy as np
 import serial
 from aiohttp import web
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bot import api, db, gateways
+from bridge_agent.agent import BridgeAgent
+from bridge_agent.control import HttpControl
+from bridge_agent.modem import Modem
+from bridge_agent.pcm import PipePcm
+from bridge_agent.runner import Runner
