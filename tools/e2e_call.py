@@ -77,3 +77,12 @@ class LoopbackVoice:
         self.rang = []
 
     async def ring(self, user_id, timeout):
+        self.rang.append(user_id)
+        self.peer = user_id
+
+    async def send(self, frame):
+        self.received += frame
+        if self.on_audio:
+            t = (np.arange(480) + len(self.received) // 2) / 48000
+            self.on_audio((8000 * np.sin(2 * np.pi * CALLER_TONE * t)).astype("<i2").tobytes())
+
