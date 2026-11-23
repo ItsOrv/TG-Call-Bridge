@@ -69,3 +69,11 @@ class EmulatedModem(threading.Thread):
 
 
 class LoopbackVoice:
+    def __init__(self):
+        self.on_audio = None
+        self.on_hangup = None
+        self.peer = None
+        self.received = bytearray()
+        self.rang = []
+
+    async def ring(self, user_id, timeout):
