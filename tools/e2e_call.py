@@ -60,3 +60,12 @@ class EmulatedModem(threading.Thread):
                 stat = 3
             elif self.active_polls > 0:
                 self.active_polls -= 1
+                stat = 0
+            else:
+                self.in_call = False
+                return b"\r\nNO CARRIER\r\n\r\nOK\r\n"
+            return f'\r\n+CLCC: 1,0,{stat},0,0,"+989121234567",145\r\n\r\nOK\r\n'.encode()
+        return b"\r\nOK\r\n"
+
+
+class LoopbackVoice:
