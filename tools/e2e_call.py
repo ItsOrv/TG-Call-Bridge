@@ -102,3 +102,12 @@ async def run_server(box, ready):
     secret = pairing.generate_secret()
     db.register_bridge(conn, "demo", 1, pairing.hash_secret(secret))
     db.approve_caller(conn, "demo", 42)
+    ctl = CallController(conn)
+    runner = web.AppRunner(api.build(ctl))
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    box.update(conn=conn, ctl=ctl, secret=secret, runner=runner,
+               url=f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}")
+    ready.set()
+
