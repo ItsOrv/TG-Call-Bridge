@@ -153,3 +153,12 @@ def main():
 
     def step(name, ok, detail):
         report["steps"].append({"step": name, "ok": bool(ok), "detail": detail})
+
+    async def scenario():
+        task = asyncio.create_task(runner.run())
+        await asyncio.sleep(0.3)
+        step("bridge comes online over http", on_server(lambda: db.get_bridge(box["conn"], "demo")[3]) == gateways.IDLE,
+             on_server(lambda: db.get_bridge(box["conn"], "demo")[3]))
+        handle = on_server(lambda: box["ctl"].start_call(CallRequest("demo", 42, "+98 912 123 4567")))
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < 15:
