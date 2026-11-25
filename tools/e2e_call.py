@@ -128,3 +128,11 @@ def main():
                                      server_loop.run_until_complete(run_server(box, ready)),
                                      server_loop.run_forever()), daemon=True).start()
     ready.wait(5)
+
+    def on_server(fn):
+        async def wrap():
+            return fn()
+        return asyncio.run_coroutine_threadsafe(wrap(), server_loop).result(5)
+
+    emu = EmulatedModem()
+    emu.start()
