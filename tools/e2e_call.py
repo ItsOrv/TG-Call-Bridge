@@ -136,3 +136,12 @@ def main():
 
     emu = EmulatedModem()
     emu.start()
+    modem = Modem(serial.Serial(emu.path, 115200, timeout=0.2), timeout=2)
+    control = HttpControl(box["url"], "demo", box["secret"])
+    agent = BridgeAgent("demo", box["secret"], modem, control)
+    voice = LoopbackVoice()
+    links = []
+
+    def open_audio():
+        links.append(PipePcm(capture, playback))
+        return links[-1]
