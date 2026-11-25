@@ -145,3 +145,11 @@ def main():
     def open_audio():
         links.append(PipePcm(capture, playback))
         return links[-1]
+
+    runner = Runner(agent, control, voice, open_audio, audio_on=["AT+CPCMREG=1"],
+                    audio_off=["AT+CPCMREG=0"], poll_interval=0.05, monitor_interval=0.05,
+                    heartbeat_interval=0.2)
+    report = {"steps": []}
+
+    def step(name, ok, detail):
+        report["steps"].append({"step": name, "ok": bool(ok), "detail": detail})
