@@ -162,3 +162,11 @@ def main():
         handle = on_server(lambda: box["ctl"].start_call(CallRequest("demo", 42, "+98 912 123 4567")))
         t0 = time.monotonic()
         while time.monotonic() - t0 < 15:
+            row = on_server(lambda: db.get_call(box["conn"], handle.call_id))
+            if row[5] is not None:
+                break
+            await asyncio.sleep(0.1)
+        runner.stopped.set()
+        if runner.call_task:
+            await runner.call_task
+        await task
