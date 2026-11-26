@@ -187,3 +187,11 @@ def main():
         step("bridge back to idle", agent.state == gateways.IDLE, agent.state)
 
     asyncio.run(scenario())
+    report["passed"] = sum(s["ok"] for s in report["steps"])
+    report["total"] = len(report["steps"])
+    print(json.dumps(report, indent=2))
+    return 0 if report["passed"] == report["total"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
