@@ -170,3 +170,12 @@ def main():
         if runner.call_task:
             await runner.call_task
         await task
+        row = on_server(lambda: box["conn"].execute(
+            "SELECT answered_at, ended_at, result FROM calls WHERE id = ?", (handle.call_id,)).fetchone())
+        step("caller's telegram rang first", voice.rang == [42], f"rang={voice.rang}")
+        step("modem got the dial and audio commands",
+             "ATD+989121234567;" in emu.log and "AT+CPCMREG=1" in emu.log and "AT+CHUP" in emu.log,
+             " | ".join(c for c in emu.log if c != "AT+CLCC"))
+        step("answer and end recorded on the bot side", row[0] and row[1] and row[2] == "completed", f"result={row[2]}")
+        up = dominant(voice.received, 48000)
+        step("sim audio reaches telegram (1 kHz tone, 8k -> 48k)", up and abs(up - SIM_TONE) < 15,
