@@ -45,6 +45,16 @@ the bridge box next to the SIM.
 2. `pip install -r bridge_agent/requirements.txt` (needs `ffmpeg`
    installed for `py-tgcalls`).
 3. Set the environment and run `python -m bridge_agent.runner`. The
+   first run asks for the account's login code and saves a session file.
+
+| Variable | Example | |
+|---|---|---|
+| `CALL_BRIDGE_URL` | `https://bot.example.com` | where the bot's API is |
+| `CALL_BRIDGE_ID` / `CALL_BRIDGE_SECRET` | | from `/register` |
+| `CALL_BRIDGE_MODEM` | `/dev/ttyUSB2` | AT command port |
+| `CALL_BRIDGE_AUDIO` | `serial:/dev/ttyUSB4` or `alsa:hw:1,0` | modem audio |
+| `CALL_BRIDGE_AUDIO_RATE` | `8000` | modem PCM rate |
+| `CALL_BRIDGE_AUDIO_ON` / `_OFF` | `AT+CPCMREG=1` / `AT+CPCMREG=0` | sent when the call is answered / ends, `;`-separated |
 
 ## Day to day
 
