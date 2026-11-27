@@ -55,6 +55,16 @@ the bridge box next to the SIM.
 | `CALL_BRIDGE_AUDIO` | `serial:/dev/ttyUSB4` or `alsa:hw:1,0` | modem audio |
 | `CALL_BRIDGE_AUDIO_RATE` | `8000` | modem PCM rate |
 | `CALL_BRIDGE_AUDIO_ON` / `_OFF` | `AT+CPCMREG=1` / `AT+CPCMREG=0` | sent when the call is answered / ends, `;`-separated |
+| `TG_API_ID` / `TG_API_HASH` | | bridge account |
+| `TG_SESSION` | `bridge` | session file name |
+| `TG_PROXY` | `socks5://127.0.0.1:1080` or `mtproto://SECRET@host:443` | if Telegram is filtered |
+
+Defaults are for SIMCom SIM7600 (PCM on its own USB serial port after
+`AT+CPCMREG=1`). For a Quectel EC25 use `alsa:` with its USB audio card
+and `AT+QPCMV=1,2` / `AT+QPCMV=0`.
+
+**`TG_PROXY` only covers Telegram's control connection.** Call media
+goes straight to Telegram's call servers over UDP and does not go
 
 ## Day to day
 
