@@ -21,61 +21,15 @@ call SIM for calls only.
 
 ## Setup
 
-You need two machines: a server outside the country for the bot, and
-the bridge box next to the SIM.
-
-### Bot (server)
-
 1. Create a bot with @BotFather, keep the token out of git.
 2. `pip install -r bot/requirements.txt`
 3. `CALL_BRIDGE_BOT_TOKEN=... python -m bot.bot`
-   The bot also serves the bridge API on `127.0.0.1:8080`
-   (`CALL_BRIDGE_API_HOST` / `CALL_BRIDGE_API_PORT`). Expose it only
-   through HTTPS (nginx/Caddy) — the bridge sends its secret on every
-   request.
 4. Message the bot `/register <bridge_id>`. Save the pairing secret it
    gives you — it is shown once.
-5. Nobody can call yet. Approve people one at a time:
+5. On the bridge device: `pip install -r bridge_agent/requirements.txt`,
+   then point the agent at your serial device and enter the secret.
+6. Nobody can call yet. Approve people one at a time:
    `/approve <bridge_id> <their_telegram_user_id>`
-
-### Bridge (Linux + USB GSM modem)
-
-1. A Telegram **user** account for the bridge — a separate account,
-   not yours. Callers get rung from it. Get `api_id`/`api_hash` for it
-   at my.telegram.org.
-2. `pip install -r bridge_agent/requirements.txt` (needs `ffmpeg`
-   installed for `py-tgcalls`).
-3. Set the environment and run `python -m bridge_agent.runner`. The
-   first run asks for the account's login code and saves a session file.
-
-| Variable | Example | |
-|---|---|---|
-| `CALL_BRIDGE_URL` | `https://bot.example.com` | where the bot's API is |
-| `CALL_BRIDGE_ID` / `CALL_BRIDGE_SECRET` | | from `/register` |
-| `CALL_BRIDGE_MODEM` | `/dev/ttyUSB2` | AT command port |
-| `CALL_BRIDGE_AUDIO` | `serial:/dev/ttyUSB4` or `alsa:hw:1,0` | modem audio |
-| `CALL_BRIDGE_AUDIO_RATE` | `8000` | modem PCM rate |
-| `CALL_BRIDGE_AUDIO_ON` / `_OFF` | `AT+CPCMREG=1` / `AT+CPCMREG=0` | sent when the call is answered / ends, `;`-separated |
-| `TG_API_ID` / `TG_API_HASH` | | bridge account |
-| `TG_SESSION` | `bridge` | session file name |
-| `TG_PROXY` | `socks5://127.0.0.1:1080` or `mtproto://SECRET@host:443` | if Telegram is filtered |
-
-Defaults are for SIMCom SIM7600 (PCM on its own USB serial port after
-`AT+CPCMREG=1`). For a Quectel EC25 use `alsa:` with its USB audio card
-and `AT+QPCMV=1,2` / `AT+QPCMV=0`.
-
-**`TG_PROXY` only covers Telegram's control connection.** Call media
-goes straight to Telegram's call servers over UDP and does not go
-through it. Where Telegram is filtered, the bridge box needs a
-system-wide VPN, not just a proxy.
-
-### How a call goes
-
-`/call` → you confirm → the bridge account rings you on Telegram →
-you pick up → the bridge dials the number → when the other side
-answers, audio starts and you get a message → either side hanging up
-ends both legs. If you don't pick up the Telegram call, nothing is
-dialed.
 
 ## Day to day
 

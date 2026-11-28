@@ -2,7 +2,6 @@ import logging
 import os
 import time
 
-from aiohttp import web
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import (
     Application,
@@ -11,7 +10,7 @@ from telegram.ext import (
     ContextTypes,
 )
 
-from bot import api, db, gateways, policy
+from bot import db, gateways, policy
 from core.controller import CallController, CallDenied, CallRequest
 from pairing import pairing
 
@@ -19,18 +18,6 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("call-bridge")
 
 DB_PATH = os.environ.get("CALL_BRIDGE_DB", "call-bridge.db")
-API_HOST = os.environ.get("CALL_BRIDGE_API_HOST", "127.0.0.1")
-API_PORT = int(os.environ.get("CALL_BRIDGE_API_PORT", "8080"))
-
-EVENT_TEXT = {
-    ("answered", "completed"): "call #{id} to {number} — answered, you're connected",
-    ("ended", "completed"): "call #{id} to {number} — ended",
-    ("ended", "no_answer"): "call #{id} to {number} — no answer",
-    ("ended", "busy"): "call #{id} to {number} — line busy",
-    ("ended", "declined"): "call #{id} — you didn't pick up the Telegram call, nothing was dialed",
-    ("ended", "timeout"): "call #{id} to {number} — hit the time limit, hung up",
-    ("ended", "failed"): "call #{id} to {number} — failed on the bridge",
-}
 
 PRIVACY_NOTICE = (
     "Before you call: audio leaves Telegram's encryption at the bridge device and "
@@ -249,9 +236,9 @@ async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
     log.info("call #%s: %s -> %s via %s", handle.call_id, query.from_user.id, number, bridge_id)
     await query.edit_message_text(
-        f"call #{handle.call_id} — the bridge account will ring you on Telegram now. "
-        f"Pick up, then it dials {number}.\n"
-        f"/hangup {bridge_id} to stop."
+        f"call #{handle.call_id} — dialing {number} through '{bridge_id}'.\n"
+        f"/hangup {bridge_id} to stop.\n\n"
+        f"(audio bridge is not wired up yet — see docs/plan.md)"
     )
 
 
@@ -267,46 +254,18 @@ async def cmd_hangup(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
         await update.message.reply_text("no such bridge, or you can't use it")
         return
 
-    if not context.bot_data["controller"].hangup(bridge_id):
+    open_calls = db.open_calls(conn, bridge_id)
+    if not open_calls:
         await update.message.reply_text("no call in progress")
         return
+    for call_id, _, _ in open_calls:
+        db.log_call_end(conn, call_id, "hungup")
+    db.set_state(conn, bridge_id, gateways.IDLE)
     await update.message.reply_text("call ended")
 
 
-def notifier(app: Application):
-    async def notify(handle, event, result):
-        template = EVENT_TEXT.get((event, result), "call #{id} — " + f"{event} ({result})")
-        try:
-            await app.bot.send_message(
-                handle.caller_id, template.format(id=handle.call_id, number=handle.number)
-            )
-        except Exception as exc:
-            log.warning("couldn't tell %s about call #%s: %s", handle.caller_id, handle.call_id, exc)
-    return notify
-
-
-async def start_api(app: Application) -> None:
-    runner = web.AppRunner(api.build(app.bot_data["controller"], notifier(app)))
-    await runner.setup()
-    await web.TCPSite(runner, API_HOST, API_PORT).start()
-    app.bot_data["api_runner"] = runner
-    log.info("bridge api listening on %s:%s", API_HOST, API_PORT)
-
-
-async def stop_api(app: Application) -> None:
-    runner = app.bot_data.get("api_runner")
-    if runner is not None:
-        await runner.cleanup()
-
-
 def build_app(token: str) -> Application:
-    app = (
-        Application.builder()
-        .token(token)
-        .post_init(start_api)
-        .post_shutdown(stop_api)
-        .build()
-    )
+    app = Application.builder().token(token).build()
     conn = db.connect(DB_PATH)
     app.bot_data["db"] = conn
     app.bot_data["controller"] = CallController(conn)
