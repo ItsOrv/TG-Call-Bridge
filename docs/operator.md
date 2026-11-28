@@ -65,6 +65,16 @@ and `AT+QPCMV=1,2` / `AT+QPCMV=0`.
 
 **`TG_PROXY` only covers Telegram's control connection.** Call media
 goes straight to Telegram's call servers over UDP and does not go
+through it. Where Telegram is filtered, the bridge box needs a
+system-wide VPN, not just a proxy.
+
+### How a call goes
+
+`/call` → you confirm → the bridge account rings you on Telegram →
+you pick up → the bridge dials the number → when the other side
+answers, audio starts and you get a message → either side hanging up
+ends both legs. If you don't pick up the Telegram call, nothing is
+dialed.
 
 ## Day to day
 
