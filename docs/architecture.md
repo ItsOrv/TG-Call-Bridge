@@ -187,8 +187,15 @@ As built (private Telegram call, no group voice chat):
    queues `dial` for the bridge.
 3. Bridge picks it up on its next `GET /v1/commands` (1 s poll).
 4. Bridge rings the caller from its Telegram account (`play(user_id)`),
-6. Either side hangs up → bridge ends the SIM call → bot tears down
-   the voice chat → logs duration.
+   waits up to 45 s. Declined or unanswered → `ended/declined`, nothing
+   is dialed.
+5. Bridge dials on the modem and polls `AT+CLCC`. On `active` it sends
+   the audio-on AT command, starts the pump and reports `answered`.
+6. Pump: each 20 ms modem chunk is upsampled 8→48 kHz and sent as two
+   10 ms frames; Telegram frames are downsampled into a 200 ms jitter
+   buffer that is drained in step with the modem.
+7. Any of: `/hangup` (bot queues `hangup`), caller hangs up on
+   Telegram, far end hangs up (`CLCC` empty), 10 min cap, or losing the
 
 ## Latency: what we're actually up against
 
