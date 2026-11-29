@@ -1,7 +1,7 @@
 import logging
 
 from pytgcalls import PyTgCalls, filters
-from pytgcalls.exceptions import CallBusy, CallDeclined, TimedOutAnswer
+from pytgcalls.exceptions import CallBusy, CallDeclined, CallDiscarded, TimedOutAnswer
 from pytgcalls.types import (
     CallConfig,
     ChatUpdate,
@@ -48,10 +48,16 @@ class TelegramVoice:
                 MediaStream(ExternalMedia.AUDIO, params, video_flags=MediaStream.Flags.IGNORE),
                 config=CallConfig(timeout=timeout),
             )
-        except (CallDeclined, CallBusy, TimedOutAnswer) as exc:
+        except (CallDeclined, CallBusy, CallDiscarded, TimedOutAnswer) as exc:
             raise NotAnswered(type(exc).__name__) from exc
-        await self.calls.record(user_id, RecordStream(audio=True, audio_parameters=params))
         self.peer = user_id
+        try:
+            await self.calls.record(user_id, RecordStream(audio=True, audio_parameters=params))
+        except Exception:
+            await self.hangup()
+            raise
+        if self.peer is None:
+            raise NotAnswered("hung up while connecting")
 
     async def send(self, frame: bytes) -> None:
         if self.peer is not None:
