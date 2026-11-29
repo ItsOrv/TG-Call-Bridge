@@ -77,9 +77,10 @@ class AudioBridge:
         self.link.write(self.down.pop(len(chunk)))
         return True
 
-    def run(self) -> None:
-        while not self.stopped.is_set() and self.pump_once():
-            pass
+    def run(self, idle_wait: float = 0.02) -> None:
+        while not self.stopped.is_set():
+            if not self.pump_once():
+                self.stopped.wait(idle_wait)
 
     def stop(self) -> None:
         self.stopped.set()
