@@ -29,9 +29,10 @@ the bridge box next to the SIM.
 1. Create a bot with @BotFather, keep the token out of git.
 2. `pip install -r bot/requirements.txt`
 3. `CALL_BRIDGE_BOT_TOKEN=... python -m bot.bot`
-   The bot also serves the bridge API on `CALL_BRIDGE_API_PORT`
-   (default 8080). Put it behind HTTPS (nginx/Caddy) — the bridge
-   sends its secret on every request.
+   The bot also serves the bridge API on `127.0.0.1:8080`
+   (`CALL_BRIDGE_API_HOST` / `CALL_BRIDGE_API_PORT`). Expose it only
+   through HTTPS (nginx/Caddy) — the bridge sends its secret on every
+   request.
 4. Message the bot `/register <bridge_id>`. Save the pairing secret it
    gives you — it is shown once.
 5. Nobody can call yet. Approve people one at a time:

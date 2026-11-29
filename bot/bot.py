@@ -19,7 +19,7 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("call-bridge")
 
 DB_PATH = os.environ.get("CALL_BRIDGE_DB", "call-bridge.db")
-API_HOST = os.environ.get("CALL_BRIDGE_API_HOST", "0.0.0.0")
+API_HOST = os.environ.get("CALL_BRIDGE_API_HOST", "127.0.0.1")
 API_PORT = int(os.environ.get("CALL_BRIDGE_API_PORT", "8080"))
 
 EVENT_TEXT = {
