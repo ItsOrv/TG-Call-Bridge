@@ -14,7 +14,7 @@ log = logging.getLogger("bridge-agent")
 class Runner:
     def __init__(self, agent, control, voice, open_audio, audio_on=(), audio_off=(),
                  poll_interval=1.0, heartbeat_interval=30.0, monitor_interval=0.5,
-                 ring_timeout=45, answer_timeout=60, max_poll_failures=10, modem_rate=8000):
+                 ring_timeout=45, answer_timeout=60, link_timeout=20.0, modem_rate=8000):
         self.agent = agent
         self.control = control
         self.voice = voice
@@ -26,30 +26,31 @@ class Runner:
         self.monitor_interval = monitor_interval
         self.ring_timeout = ring_timeout
         self.answer_timeout = answer_timeout
-        self.max_poll_failures = max_poll_failures
+        self.link_timeout = link_timeout
         self.modem_rate = modem_rate
         self.call = None
         self.call_task = None
+        self.bridge = None
+        self.pump = None
         self.stop_reason = None
         self.stopped = asyncio.Event()
         voice.on_hangup = self._remote_hangup
 
     async def run(self) -> None:
         await self._connect()
-        failures = 0
-        last_beat = time.monotonic()
+        last_ok = last_beat = time.monotonic()
         while not self.stopped.is_set():
             try:
                 commands = await asyncio.to_thread(self.control.poll)
-                failures = 0
+                last_ok = time.monotonic()
             except Unauthorized:
                 log.error("credential rejected, this bridge was unpaired or rotated — stopping")
                 await self._cut("failed")
                 self.stopped.set()
                 break
             except Exception as exc:
-                failures += 1
-                log.warning("poll failed (%d): %s", failures, exc)
+                log.warning("poll failed: %s", exc)
+                if time.monotonic() - last_ok >= self.link_timeout:
                 if failures >= self.max_poll_failures:
                     await self._cut("failed")
                     self.agent.on_connection_lost()
