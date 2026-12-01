@@ -223,3 +223,12 @@ def test_audio_link_dying_still_hangs_up_the_sim():
     runner, agent, modem, control, voice, _ = make(["active"] * 20 + [None], [[DIAL]], link=link)
     asyncio.run(drive(runner, lambda: any(e[1] == "ended" for e in control.events)))
     assert control.events[-1] == (7, "ended", "completed")
+    assert modem.hangups == 1 and voice.hung == 1 and link.closed
+    assert runner.call is None and agent.state == gateways.IDLE
+
+
+def test_failed_dial_does_not_wedge_the_bridge():
+    class FlakyModem(ScriptedModem):
+        def __init__(self):
+            super().__init__(["active"] * 5 + [None])
+            self.fail_next = True
