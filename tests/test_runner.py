@@ -203,7 +203,7 @@ def test_unpaired_bridge_cuts_the_call_and_stops():
 
 def test_losing_the_control_plane_hangs_up_and_reconnects():
     batches = [[DIAL]] + [[]] * 10 + [OSError("down")] * 3
-    runner, agent, modem, control, _, _ = make(["active"], batches, max_poll_failures=3)
+    runner, agent, modem, control, _, _ = make(["active"], batches, link_timeout=0.02)
     asyncio.run(drive(runner, lambda: modem.hangups == 1 and control.events[-1][1] == "ended"))
     assert modem.hangups == 1
     assert control.events[-1] == (7, "ended", "failed")
@@ -216,3 +216,10 @@ def test_parse_proxy():
     mt = parse_proxy("mtproto://ee1234@proxy.example:443")
     assert mt["proxy"] == ("proxy.example", 443, "ee1234")
     assert mt["connection"].__name__ == "ConnectionTcpMTProxyRandomizedIntermediate"
+
+
+def test_audio_link_dying_still_hangs_up_the_sim():
+    link = FakeLink(explode_after=3)
+    runner, agent, modem, control, voice, _ = make(["active"] * 20 + [None], [[DIAL]], link=link)
+    asyncio.run(drive(runner, lambda: any(e[1] == "ended" for e in control.events)))
+    assert control.events[-1] == (7, "ended", "completed")
