@@ -161,10 +161,10 @@ class Runner:
                     modem_rate=self.modem_rate,
                 )
                 self.voice.on_audio = self.bridge.from_telegram
-                pump = asyncio.create_task(asyncio.to_thread(bridge.run))
+                self.pump = asyncio.create_task(asyncio.to_thread(self.bridge.run))
                 await self._report(call["call_id"], "answered")
             if not answered and time.monotonic() - started > self.answer_timeout:
-                return "no_answer", bridge, pump
+                return "no_answer"
             await asyncio.sleep(self.monitor_interval)
 
     def _at(self, command: str) -> None:
@@ -220,7 +220,7 @@ def main() -> None:
     audio_spec = env.get("CALL_BRIDGE_AUDIO", "serial:/dev/ttyUSB4")
 
     modem = Modem(serial.Serial(env.get("CALL_BRIDGE_MODEM", "/dev/ttyUSB2"), 115200, timeout=1))
-    control = HttpControl(env["CALL_BRIDGE_URL"], bridge_id, secret)
+    control = HttpControl(env["CALL_BRIDGE_URL"], bridge_id, secret, timeout=5)
     agent = BridgeAgent(bridge_id, secret, modem, control, max_call_seconds=policy.MAX_CALL_SECONDS)
 
     async def go():

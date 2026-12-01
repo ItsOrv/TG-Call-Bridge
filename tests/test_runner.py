@@ -74,12 +74,17 @@ class FakeVoice:
 
 
 class FakeLink:
-    def __init__(self, chunks=50):
+    def __init__(self, chunks=50, explode_after=None):
         self.chunks = chunks
+        self.explode_after = explode_after
         self.written = 0
         self.closed = False
 
     def read(self, n):
+        if self.explode_after is not None:
+            self.explode_after -= 1
+            if self.explode_after < 0:
+                raise OSError("tty went away")
         if self.chunks <= 0:
             import time
             time.sleep(0.01)
