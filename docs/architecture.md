@@ -196,7 +196,7 @@ As built (private Telegram call, no group voice chat):
    buffer that is drained in step with the modem.
 7. Any of: `/hangup` (bot queues `hangup`), caller hangs up on
    Telegram, far end hangs up (`CLCC` empty), 10 min cap, or losing the
-   bot for ~10 s → both legs torn down, `ended/<result>` reported.
+   bot for 20 s → both legs torn down, `ended/<result>` reported.
 
 ## Latency: what we're actually up against
 
