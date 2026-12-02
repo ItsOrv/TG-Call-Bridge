@@ -241,3 +241,11 @@ def test_failed_dial_does_not_wedge_the_bridge():
             super().dial(number)
 
     modem = FlakyModem()
+    control = FakeControl([[DIAL], [], [], [dict(DIAL, call_id=8)]])
+    agent = BridgeAgent("b1", "s", modem, control)
+    runner = Runner(agent, control, FakeVoice(), lambda: FakeLink(), poll_interval=0.01,
+                    monitor_interval=0.01, heartbeat_interval=0.05)
+    asyncio.run(drive(runner, lambda: (8, "ended", "completed") in control.events))
+    assert control.events[0] == (7, "ended", "failed")
+    assert (8, "answered", "completed") in control.events
+    assert (8, "ended", "completed") in control.events
