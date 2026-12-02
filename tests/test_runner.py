@@ -232,3 +232,12 @@ def test_failed_dial_does_not_wedge_the_bridge():
         def __init__(self):
             super().__init__(["active"] * 5 + [None])
             self.fail_next = True
+
+        def dial(self, number):
+            if self.fail_next:
+                self.fail_next = False
+                from bridge_agent.modem import ModemError
+                raise ModemError("+CME ERROR: 30")
+            super().dial(number)
+
+    modem = FlakyModem()
